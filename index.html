@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<title>נחשי את השיר</title>
+<title>נחשו את השיר</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ff2d87">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -147,10 +147,10 @@ input.fld:focus{outline:none;border-color:var(--ring)}
   <section id="welcome" class="screen">
     <div class="center-col">
       <div class="equal"><i></i><i></i><i></i><i></i><i></i></div>
-      <h1 style="font-size:2.6rem">נחשי את השיר</h1>
-      <p class="muted">משחק זיהוי השירים של הכיתה 🎵<br>מזהות מהר, צוברות נקודות, ומתחרות על המקום הראשון בכיתה.</p>
-      <button class="btn" id="goJoin">🙋‍♀️ הצטרפי לכיתה (יש לי קוד)</button>
-      <button class="btn sec" id="goCreate">✨ פתחי כיתה חדשה</button>
+      <h1 style="font-size:2.6rem">נחשו את השיר</h1>
+      <p class="muted">משחק זיהוי השירים של כיתת צבעוני 🎵<br>מזהים מהר, צוברים נקודות, ומתחרים על המקום הראשון בכיתה.</p>
+      <button class="btn" id="goRoster">בואו נתחיל ▶︎</button>
+
     </div>
   </section>
 
@@ -182,7 +182,7 @@ input.fld:focus{outline:none;border-color:var(--ring)}
     <div class="topbar"><button class="icon-btn obk">→</button><div class="brand">הצטרפות לכיתה</div><span></span></div>
     <div class="center-col">
       <h2 style="font-size:1.6rem">מה קוד הכיתה?</h2>
-      <p class="muted">הקוד שקיבלת מהמורה או מחברה</p>
+      <p class="muted">הקוד שקיבלתם מהמורה</p>
       <input class="fld" id="joinCode" maxlength="6" autocapitalize="characters" placeholder="ABCDE" style="text-transform:uppercase;letter-spacing:6px;font-family:'Secular One'">
       <button class="btn" id="joinGo">המשך</button>
     </div>
@@ -192,9 +192,9 @@ input.fld:focus{outline:none;border-color:var(--ring)}
   <section id="identity" class="screen">
     <div class="topbar"><button class="icon-btn obk">→</button><div class="brand" id="idClassName">הכיתה</div><span></span></div>
     <div class="center-col">
-      <h2 style="font-size:1.5rem">מי את?</h2>
+      <h2 style="font-size:1.5rem">בחרו את השם שלכם</h2>
+      <p class="muted" style="margin:0">הקישו על השם שלכם ברשימה</p>
       <div class="student-chips" id="studentChips"></div>
-      <button class="btn" id="newStudent">➕ אני חדשה כאן</button>
     </div>
   </section>
 
@@ -202,12 +202,12 @@ input.fld:focus{outline:none;border-color:var(--ring)}
   <section id="newStudentForm" class="screen">
     <div class="topbar"><button class="icon-btn obk">→</button><div class="brand">הרשמה</div><span></span></div>
     <div class="center-col">
-      <h2 style="font-size:1.4rem">בחרי שם, אווטאר וקוד סודי</h2>
-      <input class="fld" id="nsName" maxlength="12" placeholder="השם שלך">
+      <div class="emoji-burst" id="nsWho">👋</div>
+      <h2 style="font-size:1.4rem" id="nsTitle">בחרו אווטאר וקוד סודי</h2>
       <div class="avgrid" id="avGrid"></div>
       <p class="muted" style="margin:0">קוד סודי בן 4 ספרות (כדי להיכנס שוב):</p>
       <input class="fld pin" id="nsPin" inputmode="numeric" maxlength="4" placeholder="••••">
-      <button class="btn" id="nsGo">מצטרפת! 🎶</button>
+      <button class="btn" id="nsGo">מצטרפים! 🎶</button>
     </div>
   </section>
 
@@ -217,7 +217,7 @@ input.fld:focus{outline:none;border-color:var(--ring)}
     <div class="center-col">
       <div class="emoji-burst" id="loginAv">🎤</div>
       <h2 style="font-size:1.5rem" id="loginName">שלום!</h2>
-      <p class="muted">הקלידי את הקוד הסודי שלך</p>
+      <p class="muted">הקלידו את הקוד הסודי שלכם</p>
       <input class="fld pin" id="loginPin" inputmode="numeric" maxlength="4" placeholder="••••">
       <button class="btn" id="loginGo">כניסה</button>
     </div>
@@ -226,7 +226,7 @@ input.fld:focus{outline:none;border-color:var(--ring)}
   <!-- HOME -->
   <section id="home" class="screen">
     <div class="topbar">
-      <div class="brand"><span class="dot-live"></span> נחשי את השיר</div>
+      <div class="brand"><span class="dot-live"></span> נחשו את השיר</div>
       <div style="display:flex;gap:8px">
         <button class="icon-btn" id="soundBtn" aria-label="צליל">🔊</button>
         <button class="icon-btn" id="themeBtn" aria-label="מצב תצוגה">🌙</button>
@@ -253,9 +253,9 @@ input.fld:focus{outline:none;border-color:var(--ring)}
       <div class="daily-cta">
         <div class="big">
           <div id="dailyState" style="font-family:'Secular One';font-size:1.1rem">5 שירים חדשים כל יום</div>
-          <div class="muted" id="dailySub">אותם 5 שירים לכל הכיתה — מי תזהה הכי מהר?</div>
+          <div class="muted" id="dailySub">אותם 5 שירים לכל הכיתה — מי יזהה הכי מהר?</div>
         </div>
-        <button class="play-chip" id="dailyPlay" aria-label="התחילי אתגר יומי">▶︎</button>
+        <button class="play-chip" id="dailyPlay" aria-label="התחילו אתגר יומי">▶︎</button>
       </div>
     </div>
 
@@ -275,7 +275,7 @@ input.fld:focus{outline:none;border-color:var(--ring)}
 
     <div class="linkrow">
       <button class="btn ghost" id="showCode">קוד הכיתה 🔑</button>
-      <button class="btn ghost" id="switchUser">החלפת שחקנית ✎</button>
+      <button class="btn ghost" id="switchUser">החלפת שחקן ✎</button>
     </div>
   </section>
 
@@ -289,7 +289,7 @@ input.fld:focus{outline:none;border-color:var(--ring)}
     <div class="stage">
       <div class="cover" id="cover"><div class="disc"></div></div>
       <div class="reveal-name" id="revealName"><div class="qmark">מה השיר?</div></div>
-      <button class="play-btn" id="playBtn" aria-label="נגני / עצרי">▶︎</button>
+      <button class="play-btn" id="playBtn" aria-label="נגנו / עצרו">▶︎</button>
       <div class="timer" id="timer">שמעת 0.0 שנ׳</div>
       <div class="speed" id="speedWrap">
         <span>בונוס מהירות</span><span class="bar"><i id="speedBar" style="width:100%"></i></span><span id="speedVal">+10</span>
@@ -306,7 +306,7 @@ input.fld:focus{outline:none;border-color:var(--ring)}
     <div class="rows" id="resRows"></div>
     <div class="card" id="resBadges" style="display:none"><h3>🎖️ תגים חדשים!</h3><div class="badges" id="resBadgeList"></div></div>
     <div class="actions">
-      <button class="btn" id="challengeBtn">🥊 אתגרי חברה לנצח אותך</button>
+      <button class="btn" id="challengeBtn">🥊 אתגרו חבר לנצח אותך</button>
       <button class="btn sec" id="againBtn">שוב 🔁</button>
       <button class="btn ghost" id="toHome">לדף הבית</button>
     </div>
@@ -314,10 +314,10 @@ input.fld:focus{outline:none;border-color:var(--ring)}
 
   <!-- CHALLENGE picker -->
   <section id="challenge" class="screen">
-    <div class="topbar"><button class="icon-btn" id="chBack">→</button><div class="brand">אתגר חברה</div><span></span></div>
+    <div class="topbar"><button class="icon-btn" id="chBack">→</button><div class="brand">אתגר חבר</div><span></span></div>
     <div class="center-col">
       <h2 style="font-size:1.4rem">את מי לאתגר?</h2>
-      <p class="muted">היא תקבל הודעה לנסות להביס את <b id="chScore">0</b> הנקודות שלך באתגר של היום.</p>
+      <p class="muted">יישלח אתגר לנסות להביס את <b id="chScore">0</b> הנקודות שלך באתגר של היום.</p>
       <div class="student-chips" id="chChips"></div>
     </div>
   </section>
@@ -347,14 +347,17 @@ const FV=()=> (window.firebase&&firebase.firestore.FieldValue.serverTimestamp)?f
 const SONGS = [{"id":"odeya-papit","song":"פאפית","artist":"אודיה","cat":"ilpop","audio":"audio/odeya-papit.mp3","art":"art/odeya-papit.jpg"},{"id":"odeya-10","song":"עשר רמות מעליו","artist":"אודיה","cat":"ilpop","audio":"audio/odeya-10.mp3","art":"art/odeya-10.jpg"},{"id":"sbe-tudobom","song":"טודו בום","artist":"סטטיק ובן אל","cat":"ilpop","audio":"audio/sbe-tudobom.mp3","art":"art/sbe-tudobom.jpg"},{"id":"frozen-letitgo","song":"Let It Go","artist":"פרוזן","cat":"disney","audio":"audio/frozen-letitgo.mp3","art":"art/frozen-letitgo.jpg"},{"id":"festigal-tak","song":"טאק סופרסטאר","artist":"פסטיגל","cat":"ilpop","audio":"audio/festigal-tak.mp3","art":"art/festigal-tak.jpg"},{"id":"festigal-scoop","song":"סקופ ג'וס","artist":"פסטיגל","cat":"ilpop","audio":"audio/festigal-scoop.mp3","art":"art/festigal-scoop.jpg"},{"id":"yuval-newday","song":"New Day Will Rise","artist":"יובל רפאל","cat":"euro","audio":"audio/yuval-newday.mp3","art":"art/yuval-newday.jpg"},{"id":"arik-aniveata","song":"אני ואתה נשנה את העולם","artist":"אריק איינשטיין","cat":"kids","audio":"audio/arik-aniveata.mp3","art":"art/arik-aniveata.jpg"},{"id":"hana-zelda","song":"חנה זלדה","artist":"מעשה בלביבות","cat":"kids","audio":"audio/hana-zelda.mp3","art":"art/hana-zelda.jpg"},{"id":"noa-panthera","song":"פנתרה","artist":"נועה קירל","cat":"ilpop","audio":"audio/noa-panthera.mp3","art":"art/noa-panthera.jpg"},{"id":"noa-million","song":"Million Dollar","artist":"נועה קירל","cat":"ilpop","audio":"audio/noa-million.mp3","art":"art/noa-million.jpg"},{"id":"ebz-malkat","song":"מלכת השושנים","artist":"עדן בן זקן","cat":"ilpop","audio":"audio/ebz-malkat.mp3","art":"art/ebz-malkat.jpg"},{"id":"ebz-tzoeket","song":"צועקת","artist":"עדן בן זקן","cat":"ilpop","audio":"audio/ebz-tzoeket.mp3","art":"art/ebz-tzoeket.jpg"},{"id":"anna-mizot","song":"מי זאת","artist":"אנה זק","cat":"ilpop","audio":"audio/anna-mizot.mp3","art":"art/anna-mizot.jpg"},{"id":"anna-lishon","song":"לך לישון","artist":"אנה זק","cat":"ilpop","audio":"audio/anna-lishon.mp3","art":"art/anna-lishon.jpg"},{"id":"agam-cupidon","song":"קופידון","artist":"אגם בוחבוט","cat":"ilpop","audio":"audio/agam-cupidon.mp3","art":"art/agam-cupidon.jpg"},{"id":"osher-eynoti","song":"אין אותי","artist":"אושר כהן","cat":"ilpop","audio":"audio/osher-eynoti.mp3","art":"art/osher-eynoti.jpg"},{"id":"peer-mahyihye","song":"מה יהיה מחר","artist":"פאר טסי","cat":"ilpop","audio":"audio/peer-mahyihye.mp3","art":"art/peer-mahyihye.jpg"},{"id":"ebz-tirkedu","song":"תרקדו","artist":"עדן בן זקן","cat":"ilpop","audio":"audio/ebz-tirkedu.mp3","art":"art/ebz-tirkedu.jpg"},{"id":"omer-leylot","song":"לילות וקללות","artist":"עומר אדם","cat":"ilpop","audio":"audio/omer-leylot.mp3","art":"art/omer-leylot.jpg"},{"id":"omer-telaviv","song":"תל אביב","artist":"עומר אדם","cat":"ilpop","audio":"audio/omer-telaviv.mp3","art":"art/omer-telaviv.jpg"},{"id":"sbe-yasu","song":"יאסו","artist":"סטטיק ובן אל","cat":"ilpop","audio":"audio/sbe-yasu.mp3","art":"art/sbe-yasu.jpg"},{"id":"sbe-zahav","song":"זהב","artist":"סטטיק ובן אל","cat":"ilpop","audio":"audio/sbe-zahav.mp3","art":"art/sbe-zahav.jpg"},{"id":"hason-eich","song":"איך שהיא רוקדת","artist":"עדן חסון","cat":"ilpop","audio":"audio/hason-eich.mp3","art":"art/hason-eich.jpg"},{"id":"kdh-golden","song":"Golden","artist":"KPop Demon Hunters","cat":"disney","audio":"audio/kdh-golden.mp3","art":"art/kdh-golden.jpg"},{"id":"moana-howfar","song":"How Far I'll Go","artist":"מואנה","cat":"disney","audio":"audio/moana-howfar.mp3","art":"art/moana-howfar.jpg"},{"id":"sevivon","song":"סביבון סוב סוב סוב","artist":"שיר חנוכה","cat":"kids","audio":"audio/sevivon.mp3","art":"art/sevivon.jpg"},{"id":"ani-purim","song":"אני פורים","artist":"שיר פורים","cat":"kids","audio":"audio/ani-purim.mp3","art":"art/ani-purim.jpg"},{"id":"eden-hurricane","song":"Hurricane","artist":"עדן גולן","cat":"euro","audio":"audio/eden-hurricane.mp3","art":"art/eden-hurricane.jpg"},{"id":"taylor-shake","song":"Shake It Off","artist":"טיילור סוויפט","cat":"intl","audio":"audio/taylor-shake.mp3","art":"art/taylor-shake.jpg"}];
 const CATW={ilpop:70,disney:10,kids:10,euro:5,intl:5};
 const DAILY_N=5;
-const AVATARS=["🎤","🎧","🦄","🌈","⭐","🦋","🐱","🍉","🎸","🌸","🔥","💜","🐶","🦉","🍭","👑"];
+const AVATARS=["🎤","🎧","🦄","🌈","⭐","🦋","🐱","🍉","🎸","🌸","🔥","💜","🐶","🦉","🍭","👑","⚽","🏀","🎮","🚀","🦖","🐉","🐼","🦁"];
+const CLASS_CODE="TZIVONI";
+const CLASS_NAME="כיתת צבעוני";
+const ROSTER=["נועה גלנטי","גילי בודניק","נאיה לוי","רומי ויטקובסקי","רותם אהרוני","נעמה סאיאס","עפרי מירון","עדי ויקינסקי","נטע מיכאלי","איתן לפיד","נטע בר אדון","דן רוזן","נדב עקיבא","הראל צור","ארז יולס","זוהר בוקסנבאום","ליאו ויישנקר","ארבל אקלה","איילה הרפז","אפיק נוה","נועם חריש","גיא מזור","מיה אמור ארבל","עדי יוקל","עלמה כהן","גיא עוזרי","סהר כהן"];
 const BADGES={
   speed:{em:"⚡",name:"אוזן זהב",hint:"זיהית נכון תוך 2 שניות"},
   streak10:{em:"🔥",name:"רצף של 10",hint:"10 תשובות נכונות ברצף"},
   perfect:{em:"💯",name:"יומי מושלם",hint:"5 מתוך 5 באתגר היומי"},
-  popqueen:{em:"👑",name:"מלכת הפופ",hint:"20 שירי פופ נכונים"},
+  popqueen:{em:"👑",name:"כוכב הפופ",hint:"20 שירי פופ נכונים"},
   week:{em:"🗓️",name:"שבוע שלם",hint:"7 ימים ברצף"},
-  explorer:{em:"🧭",name:"חוקרת",hint:"30 שירים במשחק חופשי"}
+  explorer:{em:"🧭",name:"חוקר",hint:"30 שירים במשחק חופשי"}
 };
 
 /* ---------------- state ---------------- */
@@ -433,7 +436,7 @@ function subscribeLeaderboard(tab){
 function lbErr(e){console.warn("lb",e);el("leadOffline").innerHTML='<div class="offline">לא מצליח לטעון את הלוח. ודאו שפרסמתם את כללי האבטחה ב‑Firestore.</div>';}
 function renderLead(rows,key){
   const ll=el("leadList");
-  if(!rows.length){ll.innerHTML='<li class="muted" style="background:none">עוד אף אחת לא שיחקה היום — תהיי הראשונה!</li>';return;}
+  if(!rows.length){ll.innerHTML='<li class="muted" style="background:none">עוד אף אחד לא שיחק היום — היו הראשונים!</li>';return;}
   ll.innerHTML="";
   rows.forEach((r,k)=>{
     const li=document.createElement("li");
@@ -456,7 +459,7 @@ function renderChallengeBanner(list){
   const today=list.filter(c=>c.day===dayStr());
   if(!today.length){b.innerHTML="";pendingChallenge=null;return;}
   const c=today[0];pendingChallenge=c;
-  b.innerHTML='<div class="banner"><div class="row"><div>🥊 <b>'+esc(c.fromName)+'</b> מאתגרת אותך!<br><span style="font-size:.9rem">עשתה '+c.fromScore+' נק׳ היום — תביסי אותה</span></div><button class="btn" id="acceptCh">לאתגר ▶︎</button></div></div>';
+  b.innerHTML='<div class="banner"><div class="row"><div>🥊 <b>'+esc(c.fromName)+'</b> מאתגר אותך!<br><span style="font-size:.9rem">עשה '+c.fromScore+' נק׳ היום — הביסו אותו</span></div><button class="btn" id="acceptCh">לאתגר ▶︎</button></div></div>';
   el("acceptCh").onclick=()=>startGame("daily");
 }
 let pendingChallenge=null;
@@ -502,8 +505,8 @@ function renderProgress(){
 }
 function setActions(phase){
   const a=el("actions");a.innerHTML="";
-  if(phase==="ready"){const h=document.createElement("div");h.className="muted";h.style.textAlign="center";h.textContent="לחצי על הכפתור הגדול כדי לשמוע 🎵";a.appendChild(h);}
-  else if(phase==="listening"){const b=document.createElement("button");b.className="btn";b.textContent="אני יודעת! 🎯";b.onclick=goGuess;a.appendChild(b);}
+  if(phase==="ready"){const h=document.createElement("div");h.className="muted";h.style.textAlign="center";h.textContent="לחצו על הכפתור הגדול כדי לשמוע 🎵";a.appendChild(h);}
+  else if(phase==="listening"){const b=document.createElement("button");b.className="btn";b.textContent="זיהיתי! 🎯";b.onclick=goGuess;a.appendChild(b);}
   else if(phase==="guess"){const g=document.createElement("div");g.className="opts";g.id="opts";a.appendChild(g);renderOptions(g);}
 }
 let tickTimer=null,lastTickSec=-1;
@@ -519,11 +522,11 @@ function togglePlay(){
   const au=el("au");
   if(G.phase==="ready"){G.phase="listening";el("speedWrap").style.visibility="visible";setActions("listening");}
   if(G.playing){au.pause();G.playing=false;el("playBtn").textContent="▶︎";el("playBtn").classList.remove("playing");el("cover").classList.remove("spin");}
-  else{au.play().then(()=>{G.playing=true;G.t0=performance.now();el("playBtn").textContent="❚❚";el("playBtn").classList.add("playing");el("cover").classList.add("spin");}).catch(()=>toast("לא הצלחתי לנגן — נסי שוב"));}
+  else{au.play().then(()=>{G.playing=true;G.t0=performance.now();el("playBtn").textContent="❚❚";el("playBtn").classList.add("playing");el("cover").classList.add("spin");}).catch(()=>toast("לא הצלחתי לנגן — נסו שוב"));}
 }
 function goGuess(){
   const au=el("au");au.pause();G.playing=false;el("playBtn").classList.remove("playing");el("cover").classList.remove("spin");el("playBtn").style.display="none";
-  G.bonusLocked=speedBonus();G.phase="guess";setActions("guess");el("revealName").innerHTML='<div class="qmark">מי מהן? ⬇️</div>';
+  G.bonusLocked=speedBonus();G.phase="guess";setActions("guess");el("revealName").innerHTML='<div class="qmark">מי מהם? ⬇️</div>';
 }
 function renderOptions(wrap){
   const s=G.set[G.i];let others=SONGS.filter(x=>x.id!==s.id);let same=others.filter(x=>x.cat===s.cat);
@@ -578,7 +581,7 @@ function renderResult(correct,chRes){
   el("resEmoji").textContent=pct===1?"🏆":pct>=.6?"🎉":pct>0?"🙂":"🎧";
   el("resLabel").textContent="נקודות · "+correct+" מתוך "+G.set.length+" נכון";
   const cr=el("challengeResult");
-  if(chRes){cr.innerHTML='<div class="banner" style="margin-bottom:4px"><b>'+(chRes.won?"ניצחת את "+esc(chRes.fromName)+"! 🎉":chRes.tie?"תיקו מול "+esc(chRes.fromName)+" 🤝":"הפעם "+esc(chRes.fromName)+" ניצחה ("+chRes.fromScore+")")+'</b><br><span style="font-size:.9rem">את: '+chRes.myScore+' · היא: '+chRes.fromScore+'</span></div>';}
+  if(chRes){cr.innerHTML='<div class="banner" style="margin-bottom:4px"><b>'+(chRes.won?"ניצחת את "+esc(chRes.fromName)+"! 🎉":chRes.tie?"תיקו מול "+esc(chRes.fromName)+" 🤝":"הפעם "+esc(chRes.fromName)+" ניצח ("+chRes.fromScore+")")+'</b><br><span style="font-size:.9rem">שלך: '+chRes.myScore+' · '+esc(chRes.fromName)+': '+chRes.fromScore+'</span></div>';}
   else cr.innerHTML="";
   const rows=el("resRows");rows.innerHTML="";
   G.results.forEach(r=>{const d=document.createElement("div");d.className="rrow";d.innerHTML='<span>'+(r.ok?"✅":"❌")+" "+esc(r.song)+'</span><b>'+(r.pts>=0?"+":"")+r.pts+'</b>';rows.appendChild(d);});
@@ -588,7 +591,7 @@ function renderResult(correct,chRes){
   el("challengeBtn").style.display=(G.mode==="daily"&&CLOUD)?"":"none";
 }
 function awardBadge(id){if(!S.badges.includes(id)){S.badges.push(id);G.newBadges.push(id);}}
-function pickPraise(){const a=["יש!","מדהים!","כל הכבוד!","וואו!","אלופה!","פצצה!"];return a[Math.floor(Math.random()*a.length)];}
+function pickPraise(){const a=["יש!","מדהים!","כל הכבוד!","וואו!","אלוף!","פצצה!"];return a[Math.floor(Math.random()*a.length)];}
 
 /* ================= HOME ================= */
 let lbTab="today";
@@ -597,7 +600,7 @@ function renderHome(){
   el("classLine").textContent=S.className?("כיתה: "+S.className):"";
   el("sBest").textContent=S.best;el("sStreak").textContent=S.dayStreak;el("sBadges").textContent=S.badges.length;
   if(S.daily.date===dayStr()){el("dailyState").textContent="סיימת היום — "+S.daily.score+" נק׳ ✨";el("dailySub").textContent="אפשר לשחק שוב ולשפר את התוצאה";el("dailyPlay").textContent="↻";}
-  else{el("dailyState").textContent="5 שירים חדשים מחכים לך";el("dailySub").textContent="אותם 5 שירים לכל הכיתה — מי תזהה הכי מהר?";el("dailyPlay").textContent="▶︎";}
+  else{el("dailyState").textContent="5 שירים חדשים מחכים לך";el("dailySub").textContent="אותם 5 שירים לכל הכיתה — מי יזהה הכי מהר?";el("dailyPlay").textContent="▶︎";}
   const bl=el("badgeList");bl.innerHTML="";
   Object.keys(BADGES).forEach(id=>{const b=BADGES[id];const got=S.badges.includes(id);const e=document.createElement("div");e.className="badge"+(got?"":" lock");e.title=b.hint;e.innerHTML='<span class="em">'+b.em+'</span>'+b.name;bl.appendChild(e);});
   el("soundBtn").textContent=S.sound?"🔊":"🔇";
@@ -614,13 +617,7 @@ let selAvatar=AVATARS[0];
 
 function bindOnboarding(){
   document.querySelectorAll(".obk").forEach(b=>b.onclick=obBack);
-  el("goJoin").onclick=()=>{el("joinCode").value="";goScreen("join");el("joinCode").focus();};
-  el("goCreate").onclick=()=>{el("className").value="";goScreen("createClass");el("className").focus();};
-  el("createClassGo").onclick=createClassFlow;
-  el("copyCode").onclick=async()=>{try{await navigator.clipboard.writeText(S.classCode);toast("הקוד הועתק 📋");}catch(e){toast("הקוד: "+S.classCode);}};
-  el("codeNext").onclick=()=>{joinCtx={code:S.classCode,className:S.className,students:[]};openNewStudent();};
-  el("joinGo").onclick=joinFlow;
-  el("newStudent").onclick=openNewStudent;
+  el("goRoster").onclick=openRoster;
   el("nsGo").onclick=newStudentFlow;
   el("loginGo").onclick=loginFlow;
   // avatar grid
@@ -651,21 +648,46 @@ async function joinFlow(){
   }catch(e){toast("שגיאה בחיבור");}
   el("joinGo").disabled=false;
 }
+async function openRoster(){
+  S.classCode=CLASS_CODE;S.classId=CLASS_CODE;S.className=CLASS_NAME;
+  joinCtx={code:CLASS_CODE,className:CLASS_NAME,students:[]};
+  el("idClassName").textContent=CLASS_NAME;
+  el("studentChips").innerHTML='<span class="muted">טוען…</span>';
+  obStack=["welcome"];show("identity");
+  if(CLOUD){try{joinCtx.students=await cloudStudents(CLASS_CODE);}catch(e){joinCtx.students=[];}}
+  renderStudentChips();
+}
 function renderStudentChips(){
   const w=el("studentChips");w.innerHTML="";
-  if(!joinCtx.students.length){w.innerHTML='<span class="muted">עדיין אין שחקניות — תהיי הראשונה!</span>';return;}
-  joinCtx.students.forEach(st=>{const b=document.createElement("button");b.innerHTML='<span class="av">'+esc(st.avatar||"🎵")+'</span>'+esc(st.name);b.onclick=()=>openLogin(st);w.appendChild(b);});
+  const reg={};joinCtx.students.forEach(st=>{reg[st.name]=st;});
+  ROSTER.forEach(name=>{
+    const st=reg[name];
+    const b=document.createElement("button");
+    b.innerHTML='<span class="av">'+esc(st?(st.avatar||"🎵"):"🎵")+'</span>'+esc(name);
+    b.onclick=st?(()=>openLogin(st)):(()=>openRegister(name));
+    w.appendChild(b);
+  });
 }
-function openNewStudent(){el("nsName").value="";el("nsPin").value="";selAvatar=AVATARS[0];const ag=el("avGrid");[...ag.children].forEach((c,i)=>c.classList.toggle("on",i===0));goScreen("newStudentForm");el("nsName").focus();}
+let regName="";
+function openRegister(name){
+  regName=name;
+  const first=name.split(" ")[0]||name;
+  el("nsWho").textContent="👋";
+  el("nsTitle").textContent="היי "+first+"! בחרו אווטאר וקוד סודי";
+  el("nsPin").value="";selAvatar=AVATARS[0];
+  const ag=el("avGrid");[...ag.children].forEach((c,i)=>c.classList.toggle("on",i===0));
+  goScreen("newStudentForm");el("nsPin").focus();
+}
 async function newStudentFlow(){
-  const name=el("nsName").value.trim();const pin=el("nsPin").value.trim();
-  if(name.length<1){toast("צריך שם");return;}
+  const name=regName;const pin=el("nsPin").value.trim();
+  if(!name){toast("בחרו שם מהרשימה");return;}
   if(!/^\d{4}$/.test(pin)){toast("קוד סודי = 4 ספרות");return;}
-  if(joinCtx.students.find(s=>s.name===name)){toast("השם כבר תפוס — בחרי אותו מהרשימה או שם אחר");return;}
+  if(!CLOUD){toast("אין חיבור לרשת כרגע");return;}
+  if(joinCtx.students.find(s=>s.name===name)){toast("השם הזה כבר נרשם — חזרו ובחרו אותו מהרשימה");return;}
   el("nsGo").disabled=true;
   try{
-    const ph=await sha256(joinCtx.code+":"+name+":"+pin);
-    const id=await cloudCreateStudent(joinCtx.code,name,selAvatar,ph);
+    const ph=await sha256(CLASS_CODE+":"+name+":"+pin);
+    const id=await cloudCreateStudent(CLASS_CODE,name,selAvatar,ph);
     S.studentId=id;S.name=name;S.avatar=selAvatar;save();enterApp();
   }catch(e){toast("לא הצלחתי להירשם. נסו שוב.");}
   el("nsGo").disabled=false;
@@ -707,9 +729,7 @@ function bindApp(){
 function switchUser(){
   if(lbUnsub){lbUnsub();lbUnsub=null;} if(chUnsub){chUnsub();chUnsub=null;}
   S.studentId="";S.name="";save();
-  // back to identity in same class if we have it, else welcome
-  if(S.classCode&&CLOUD){cloudStudents(S.classCode).then(st=>{joinCtx={code:S.classCode,className:S.className,students:st};el("idClassName").textContent=S.className;renderStudentChips();obStack=["welcome"];show("identity");});}
-  else{obStack=[];show("welcome");}
+  openRoster();
 }
 async function openChallengePicker(){
   if(!CLOUD){toast("אין חיבור");return;}
@@ -718,7 +738,7 @@ async function openChallengePicker(){
   show("challenge");
   try{
     const sts=(await cloudStudents(S.classCode)).filter(s=>s.name!==S.name);
-    if(!sts.length){chips.innerHTML='<span class="muted">עדיין אין עוד שחקניות בכיתה</span>';return;}
+    if(!sts.length){chips.innerHTML='<span class="muted">עדיין אין עוד שחקנים בכיתה</span>';return;}
     chips.innerHTML="";
     sts.forEach(st=>{const b=document.createElement("button");b.innerHTML='<span class="av">'+esc(st.avatar||"🎵")+'</span>'+esc(st.name);
       b.onclick=async()=>{b.disabled=true;try{await cloudCreateChallenge(st.name,dayStr(),G.score);toast("אתגר נשלח ל"+st.name+"! 🥊");show("result");}catch(e){toast("לא נשלח, נסו שוב");b.disabled=false;}};chips.appendChild(b);});
