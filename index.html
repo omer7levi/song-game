@@ -379,7 +379,14 @@ async function sha256(s){const b=await crypto.subtle.digest("SHA-256",new TextEn
 /* ---------------- sfx ---------------- */
 let actx=null;
 function beep(f,d,t,v){if(!S.sound)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type=t||"sine";o.frequency.value=f;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(v||.08,actx.currentTime);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+d);o.start();o.stop(actx.currentTime+d);}catch(e){}}
-const sfxGood=()=>{beep(660,.12,"triangle",.09);setTimeout(()=>beep(990,.18,"triangle",.09),110);};
+function sfxGood(){
+  if(!S.sound)return;
+  // ascending trumpet-style fanfare: דו-מי-סול-דו
+  const seq=[[523,0,.13],[659,115,.13],[784,230,.13],[1047,350,.40]];
+  seq.forEach(([f,ms,d])=>setTimeout(()=>{beep(f,d,"sawtooth",.05);beep(f/2,d,"square",.022);},ms));
+  // triumphant major-chord blast at the end 🎺
+  setTimeout(()=>{beep(784,.45,"sawtooth",.038);beep(988,.45,"sawtooth",.03);beep(1175,.45,"sawtooth",.03);},355);
+}
 const sfxBad=()=>beep(220,.25,"sawtooth",.06);
 const sfxTick=()=>beep(520,.05,"square",.03);
 
@@ -506,7 +513,7 @@ function renderProgress(){
 function setActions(phase){
   const a=el("actions");a.innerHTML="";
   if(phase==="ready"){const h=document.createElement("div");h.className="muted";h.style.textAlign="center";h.textContent="לחצו על הכפתור הגדול כדי לשמוע 🎵";a.appendChild(h);}
-  else if(phase==="listening"){const b=document.createElement("button");b.className="btn";b.textContent="זיהיתי! 🎯";b.onclick=goGuess;a.appendChild(b);}
+  else if(phase==="listening"){const b=document.createElement("button");b.className="btn";b.textContent="זיהיתי! 🎯";b.onclick=goGuess;a.appendChild(b);const r=document.createElement("button");r.className="btn sec";r.textContent="🔁 מהתחלה";r.onclick=restartClip;a.appendChild(r);}
   else if(phase==="guess"){const g=document.createElement("div");g.className="opts";g.id="opts";a.appendChild(g);renderOptions(g);}
 }
 let tickTimer=null,lastTickSec=-1;
@@ -524,6 +531,7 @@ function togglePlay(){
   if(G.playing){au.pause();G.playing=false;el("playBtn").textContent="▶︎";el("playBtn").classList.remove("playing");el("cover").classList.remove("spin");}
   else{au.play().then(()=>{G.playing=true;G.t0=performance.now();el("playBtn").textContent="❚❚";el("playBtn").classList.add("playing");el("cover").classList.add("spin");}).catch(()=>toast("לא הצלחתי לנגן — נסו שוב"));}
 }
+function restartClip(){const au=el("au");au.currentTime=0;if(G&&!G.playing)togglePlay();}
 function goGuess(){
   const au=el("au");au.pause();G.playing=false;el("playBtn").classList.remove("playing");el("cover").classList.remove("spin");el("playBtn").style.display="none";
   G.bonusLocked=speedBonus();G.phase="guess";setActions("guess");el("revealName").innerHTML='<div class="qmark">מי מהם? ⬇️</div>';
