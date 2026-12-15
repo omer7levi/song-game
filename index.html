@@ -230,6 +230,7 @@ input.fld:focus{outline:none;border-color:var(--ring)}
       <div style="display:flex;gap:8px">
         <button class="icon-btn" id="soundBtn" aria-label="צליל">🔊</button>
         <button class="icon-btn" id="themeBtn" aria-label="מצב תצוגה">🌙</button>
+        <button class="icon-btn" id="adminBtn" aria-label="ניהול">⚙️</button>
       </div>
     </div>
 
@@ -260,6 +261,8 @@ input.fld:focus{outline:none;border-color:var(--ring)}
     </div>
 
     <button class="btn sec" id="freeBtn">🎧 משחק חופשי — שיר אחרי שיר</button>
+
+    <button class="btn sec" id="suggestBtn">➕ הציעו שיר חדש למשחק</button>
 
     <div class="card">
       <h3>🏆 לוח הכיתה</h3>
@@ -322,10 +325,42 @@ input.fld:focus{outline:none;border-color:var(--ring)}
     </div>
   </section>
 
+  <!-- SUGGEST a song -->
+  <section id="suggest" class="screen">
+    <div class="topbar"><button class="icon-btn" id="sgBack" aria-label="חזרה">→</button><div class="brand">הציעו שיר 🎵</div><span></span></div>
+    <p class="muted" style="margin:6px 0">חפשו שיר שתרצו שיתווסף — ההצעה תישלח לאדמין לאישור.</p>
+    <div style="display:flex;gap:8px"><input class="fld" id="sgQuery" placeholder="שם השיר או הזמר/ת" style="text-align:right"><button class="btn" id="sgSearch" style="width:auto;padding:14px 18px">🔍</button></div>
+    <div id="sgResults" style="display:flex;flex-direction:column;gap:10px;margin-top:12px"></div>
+  </section>
+
+  <!-- ADMIN login -->
+  <section id="adminLogin" class="screen">
+    <div class="topbar"><button class="icon-btn" id="alBack" aria-label="חזרה">→</button><div class="brand">מצב אדמין 🔐</div><span></span></div>
+    <div class="center-col">
+      <div class="emoji-burst">🔐</div>
+      <h2 style="font-size:1.4rem" id="alTitle">הזינו קוד אדמין</h2>
+      <p class="muted" id="alHint">הקוד הסודי של האדמין</p>
+      <input class="fld" id="alPin" inputmode="text" maxlength="16" placeholder="קוד אדמין" style="text-align:center">
+      <button class="btn" id="alGo">כניסה</button>
+    </div>
+  </section>
+
+  <!-- ADMIN panel -->
+  <section id="admin" class="screen">
+    <div class="topbar"><button class="icon-btn" id="adBack" aria-label="חזרה">→</button><div class="brand">ניהול שירים 🛠️</div><span></span></div>
+    <div class="seg"><button data-atab="pending" class="on">הצעות ממתינות</button><button data-atab="add">הוספת שיר</button></div>
+    <div id="adPending" style="display:flex;flex-direction:column;gap:10px"></div>
+    <div id="adAdd" style="display:none;flex-direction:column;gap:10px">
+      <div style="display:flex;gap:8px"><input class="fld" id="adQuery" placeholder="שם השיר או הזמר/ת" style="text-align:right"><button class="btn" id="adSearch" style="width:auto;padding:14px 18px">🔍</button></div>
+      <div id="adResults" style="display:flex;flex-direction:column;gap:10px;margin-top:8px"></div>
+    </div>
+  </section>
+
 </div>
 
 <div class="toast" id="toast"><div id="toastMsg"></div></div>
 <audio id="au" preload="auto"></audio>
+<audio id="prev"></audio>
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -344,8 +379,10 @@ try{ if(window.firebase){ firebase.initializeApp(firebaseConfig); db=firebase.fi
 const FV=()=> (window.firebase&&firebase.firestore.FieldValue.serverTimestamp)?firebase.firestore.FieldValue.serverTimestamp():Date.now();
 
 /* ---------------- Songs ---------------- */
-const SONGS = [{"id":"odeya-papit","song":"פאפית","artist":"אודיה","cat":"ilpop","audio":"audio/odeya-papit.mp3","art":"art/odeya-papit.jpg"},{"id":"odeya-10","song":"עשר רמות מעליו","artist":"אודיה","cat":"ilpop","audio":"audio/odeya-10.mp3","art":"art/odeya-10.jpg"},{"id":"sbe-tudobom","song":"טודו בום","artist":"סטטיק ובן אל","cat":"ilpop","audio":"audio/sbe-tudobom.mp3","art":"art/sbe-tudobom.jpg"},{"id":"frozen-letitgo","song":"Let It Go","artist":"פרוזן","cat":"disney","audio":"audio/frozen-letitgo.mp3","art":"art/frozen-letitgo.jpg"},{"id":"festigal-tak","song":"טאק סופרסטאר","artist":"פסטיגל","cat":"ilpop","audio":"audio/festigal-tak.mp3","art":"art/festigal-tak.jpg"},{"id":"festigal-scoop","song":"סקופ ג'וס","artist":"פסטיגל","cat":"ilpop","audio":"audio/festigal-scoop.mp3","art":"art/festigal-scoop.jpg"},{"id":"yuval-newday","song":"New Day Will Rise","artist":"יובל רפאל","cat":"euro","audio":"audio/yuval-newday.mp3","art":"art/yuval-newday.jpg"},{"id":"arik-aniveata","song":"אני ואתה נשנה את העולם","artist":"אריק איינשטיין","cat":"kids","audio":"audio/arik-aniveata.mp3","art":"art/arik-aniveata.jpg"},{"id":"hana-zelda","song":"חנה זלדה","artist":"מעשה בלביבות","cat":"kids","audio":"audio/hana-zelda.mp3","art":"art/hana-zelda.jpg"},{"id":"noa-panthera","song":"פנתרה","artist":"נועה קירל","cat":"ilpop","audio":"audio/noa-panthera.mp3","art":"art/noa-panthera.jpg"},{"id":"noa-million","song":"Million Dollar","artist":"נועה קירל","cat":"ilpop","audio":"audio/noa-million.mp3","art":"art/noa-million.jpg"},{"id":"ebz-malkat","song":"מלכת השושנים","artist":"עדן בן זקן","cat":"ilpop","audio":"audio/ebz-malkat.mp3","art":"art/ebz-malkat.jpg"},{"id":"ebz-tzoeket","song":"צועקת","artist":"עדן בן זקן","cat":"ilpop","audio":"audio/ebz-tzoeket.mp3","art":"art/ebz-tzoeket.jpg"},{"id":"anna-mizot","song":"מי זאת","artist":"אנה זק","cat":"ilpop","audio":"audio/anna-mizot.mp3","art":"art/anna-mizot.jpg"},{"id":"anna-lishon","song":"לך לישון","artist":"אנה זק","cat":"ilpop","audio":"audio/anna-lishon.mp3","art":"art/anna-lishon.jpg"},{"id":"agam-cupidon","song":"קופידון","artist":"אגם בוחבוט","cat":"ilpop","audio":"audio/agam-cupidon.mp3","art":"art/agam-cupidon.jpg"},{"id":"osher-eynoti","song":"אין אותי","artist":"אושר כהן","cat":"ilpop","audio":"audio/osher-eynoti.mp3","art":"art/osher-eynoti.jpg"},{"id":"peer-mahyihye","song":"מה יהיה מחר","artist":"פאר טסי","cat":"ilpop","audio":"audio/peer-mahyihye.mp3","art":"art/peer-mahyihye.jpg"},{"id":"ebz-tirkedu","song":"תרקדו","artist":"עדן בן זקן","cat":"ilpop","audio":"audio/ebz-tirkedu.mp3","art":"art/ebz-tirkedu.jpg"},{"id":"omer-leylot","song":"לילות וקללות","artist":"עומר אדם","cat":"ilpop","audio":"audio/omer-leylot.mp3","art":"art/omer-leylot.jpg"},{"id":"omer-telaviv","song":"תל אביב","artist":"עומר אדם","cat":"ilpop","audio":"audio/omer-telaviv.mp3","art":"art/omer-telaviv.jpg"},{"id":"sbe-yasu","song":"יאסו","artist":"סטטיק ובן אל","cat":"ilpop","audio":"audio/sbe-yasu.mp3","art":"art/sbe-yasu.jpg"},{"id":"sbe-zahav","song":"זהב","artist":"סטטיק ובן אל","cat":"ilpop","audio":"audio/sbe-zahav.mp3","art":"art/sbe-zahav.jpg"},{"id":"hason-eich","song":"איך שהיא רוקדת","artist":"עדן חסון","cat":"ilpop","audio":"audio/hason-eich.mp3","art":"art/hason-eich.jpg"},{"id":"kdh-golden","song":"Golden","artist":"KPop Demon Hunters","cat":"disney","audio":"audio/kdh-golden.mp3","art":"art/kdh-golden.jpg"},{"id":"moana-howfar","song":"How Far I'll Go","artist":"מואנה","cat":"disney","audio":"audio/moana-howfar.mp3","art":"art/moana-howfar.jpg"},{"id":"sevivon","song":"סביבון סוב סוב סוב","artist":"שיר חנוכה","cat":"kids","audio":"audio/sevivon.mp3","art":"art/sevivon.jpg"},{"id":"ani-purim","song":"אני פורים","artist":"שיר פורים","cat":"kids","audio":"audio/ani-purim.mp3","art":"art/ani-purim.jpg"},{"id":"eden-hurricane","song":"Hurricane","artist":"עדן גולן","cat":"euro","audio":"audio/eden-hurricane.mp3","art":"art/eden-hurricane.jpg"},{"id":"taylor-shake","song":"Shake It Off","artist":"טיילור סוויפט","cat":"intl","audio":"audio/taylor-shake.mp3","art":"art/taylor-shake.jpg"}];
+const BASE_SONGS = [{"id":"odeya-papit","song":"פאפית","artist":"אודיה","cat":"ilpop","audio":"audio/odeya-papit.mp3","art":"art/odeya-papit.jpg"},{"id":"odeya-10","song":"עשר רמות מעליו","artist":"אודיה","cat":"ilpop","audio":"audio/odeya-10.mp3","art":"art/odeya-10.jpg"},{"id":"sbe-tudobom","song":"טודו בום","artist":"סטטיק ובן אל","cat":"ilpop","audio":"audio/sbe-tudobom.mp3","art":"art/sbe-tudobom.jpg"},{"id":"frozen-letitgo","song":"Let It Go","artist":"פרוזן","cat":"disney","audio":"audio/frozen-letitgo.mp3","art":"art/frozen-letitgo.jpg"},{"id":"festigal-tak","song":"טאק סופרסטאר","artist":"פסטיגל","cat":"ilpop","audio":"audio/festigal-tak.mp3","art":"art/festigal-tak.jpg"},{"id":"festigal-scoop","song":"סקופ ג'וס","artist":"פסטיגל","cat":"ilpop","audio":"audio/festigal-scoop.mp3","art":"art/festigal-scoop.jpg"},{"id":"yuval-newday","song":"New Day Will Rise","artist":"יובל רפאל","cat":"euro","audio":"audio/yuval-newday.mp3","art":"art/yuval-newday.jpg"},{"id":"arik-aniveata","song":"אני ואתה נשנה את העולם","artist":"אריק איינשטיין","cat":"kids","audio":"audio/arik-aniveata.mp3","art":"art/arik-aniveata.jpg"},{"id":"hana-zelda","song":"חנה זלדה","artist":"מעשה בלביבות","cat":"kids","audio":"audio/hana-zelda.mp3","art":"art/hana-zelda.jpg"},{"id":"noa-panthera","song":"פנתרה","artist":"נועה קירל","cat":"ilpop","audio":"audio/noa-panthera.mp3","art":"art/noa-panthera.jpg"},{"id":"noa-million","song":"Million Dollar","artist":"נועה קירל","cat":"ilpop","audio":"audio/noa-million.mp3","art":"art/noa-million.jpg"},{"id":"ebz-malkat","song":"מלכת השושנים","artist":"עדן בן זקן","cat":"ilpop","audio":"audio/ebz-malkat.mp3","art":"art/ebz-malkat.jpg"},{"id":"ebz-tzoeket","song":"צועקת","artist":"עדן בן זקן","cat":"ilpop","audio":"audio/ebz-tzoeket.mp3","art":"art/ebz-tzoeket.jpg"},{"id":"anna-mizot","song":"מי זאת","artist":"אנה זק","cat":"ilpop","audio":"audio/anna-mizot.mp3","art":"art/anna-mizot.jpg"},{"id":"anna-lishon","song":"לך לישון","artist":"אנה זק","cat":"ilpop","audio":"audio/anna-lishon.mp3","art":"art/anna-lishon.jpg"},{"id":"agam-cupidon","song":"קופידון","artist":"אגם בוחבוט","cat":"ilpop","audio":"audio/agam-cupidon.mp3","art":"art/agam-cupidon.jpg"},{"id":"osher-eynoti","song":"אין אותי","artist":"אושר כהן","cat":"ilpop","audio":"audio/osher-eynoti.mp3","art":"art/osher-eynoti.jpg"},{"id":"peer-mahyihye","song":"מה יהיה מחר","artist":"פאר טסי","cat":"ilpop","audio":"audio/peer-mahyihye.mp3","art":"art/peer-mahyihye.jpg"},{"id":"ebz-tirkedu","song":"תרקדו","artist":"עדן בן זקן","cat":"ilpop","audio":"audio/ebz-tirkedu.mp3","art":"art/ebz-tirkedu.jpg"},{"id":"omer-leylot","song":"לילות וקללות","artist":"עומר אדם","cat":"ilpop","audio":"audio/omer-leylot.mp3","art":"art/omer-leylot.jpg"},{"id":"omer-telaviv","song":"תל אביב","artist":"עומר אדם","cat":"ilpop","audio":"audio/omer-telaviv.mp3","art":"art/omer-telaviv.jpg"},{"id":"sbe-yasu","song":"יאסו","artist":"סטטיק ובן אל","cat":"ilpop","audio":"audio/sbe-yasu.mp3","art":"art/sbe-yasu.jpg"},{"id":"sbe-zahav","song":"זהב","artist":"סטטיק ובן אל","cat":"ilpop","audio":"audio/sbe-zahav.mp3","art":"art/sbe-zahav.jpg"},{"id":"hason-eich","song":"איך שהיא רוקדת","artist":"עדן חסון","cat":"ilpop","audio":"audio/hason-eich.mp3","art":"art/hason-eich.jpg"},{"id":"kdh-golden","song":"Golden","artist":"KPop Demon Hunters","cat":"disney","audio":"audio/kdh-golden.mp3","art":"art/kdh-golden.jpg"},{"id":"moana-howfar","song":"How Far I'll Go","artist":"מואנה","cat":"disney","audio":"audio/moana-howfar.mp3","art":"art/moana-howfar.jpg"},{"id":"sevivon","song":"סביבון סוב סוב סוב","artist":"שיר חנוכה","cat":"kids","audio":"audio/sevivon.mp3","art":"art/sevivon.jpg"},{"id":"ani-purim","song":"אני פורים","artist":"שיר פורים","cat":"kids","audio":"audio/ani-purim.mp3","art":"art/ani-purim.jpg"},{"id":"eden-hurricane","song":"Hurricane","artist":"עדן גולן","cat":"euro","audio":"audio/eden-hurricane.mp3","art":"art/eden-hurricane.jpg"},{"id":"taylor-shake","song":"Shake It Off","artist":"טיילור סוויפט","cat":"intl","audio":"audio/taylor-shake.mp3","art":"art/taylor-shake.jpg"}];
 const CATW={ilpop:70,disney:10,kids:10,euro:5,intl:5};
+const CATS={ilpop:"פופ ישראלי",disney:"דיסני",kids:"ילדים",euro:"אירוויזיון",intl:"לועזי"};
+let CATALOG = BASE_SONGS.slice();
 const DAILY_N=5;
 const AVATARS=["🎤","🎧","🦄","🌈","⭐","🦋","🐱","🍉","🎸","🌸","🔥","💜","🐶","🦉","🍭","👑","⚽","🏀","🎮","🚀","🦖","🐉","🐼","🦁"];
 const CLASS_CODE="TZIVONI";
@@ -365,7 +402,7 @@ const LS="zmrc.v1";
 const el=id=>document.getElementById(id);
 function dayStr(d){d=d||new Date();const m=String(d.getMonth()+1).padStart(2,"0"),dd=String(d.getDate()).padStart(2,"0");return d.getFullYear()+"-"+m+"-"+dd;}
 function defState(){return{classId:"",classCode:"",className:"",studentId:"",name:"",avatar:"🎤",
-  best:0,dayStreak:0,lastDay:"",daily:{date:"",score:null},badges:[],correctPop:0,freeDone:0,sound:true,theme:""};}
+  best:0,dayStreak:0,lastDay:"",daily:{date:"",score:null},badges:[],correctPop:0,freeDone:0,sound:true,theme:"",admin:false};}
 let S=defState();
 function load(){try{const r=JSON.parse(localStorage.getItem(LS));if(r)S=Object.assign(defState(),r);}catch(e){}}
 function save(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
@@ -373,7 +410,7 @@ function save(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
 function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 function weightedPick(pool,rnd){const tot=pool.reduce((s,x)=>s+(CATW[x.cat]||1),0);let r=rnd()*tot;for(const x of pool){r-=(CATW[x.cat]||1);if(r<=0)return x;}return pool[pool.length-1];}
-function pickSet(n,seed){const rnd=seed!=null?mulberry32(seed):Math.random;const pool=SONGS.slice(),out=[];while(out.length<n&&pool.length){const p=weightedPick(pool,rnd);out.push(p);pool.splice(pool.indexOf(p),1);}return out;}
+function pickSet(n,seed,poolIn){const rnd=seed!=null?mulberry32(seed):Math.random;const pool=(poolIn||CATALOG).slice(),out=[];while(out.length<n&&pool.length){const p=weightedPick(pool,rnd);out.push(p);pool.splice(pool.indexOf(p),1);}return out;}
 async function sha256(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");}
 
 /* ---------------- sfx ---------------- */
@@ -486,11 +523,144 @@ async function resolvePendingChallenge(myScore){
   }catch(e){return null;}
 }
 
+/* ================= catalog + songs ================= */
+async function loadCatalog(){
+  if(!CLOUD){CATALOG=BASE_SONGS.slice();return;}
+  try{
+    const q=await db.collection("songs").get();const extra=[];
+    q.forEach(d=>{const x=d.data();if(x&&x.song&&x.audio)extra.push({id:"c_"+d.id,song:x.song,artist:x.artist||"",cat:x.cat||"intl",audio:x.audio,art:x.art||"",trackId:x.trackId||0});});
+    CATALOG=BASE_SONGS.concat(extra);
+  }catch(e){CATALOG=BASE_SONGS.slice();}
+}
+function hasHebrew(s){return /[֐-׿]/.test(s||"");}
+function normTxt(s){return String(s||"").trim().toLowerCase();}
+function catKey(song,artist,trackId){return trackId?("t"+trackId):("n"+normTxt(song)+"|"+normTxt(artist));}
+function existsInCatalog(song,artist,trackId){const k=catKey(song,artist,trackId);return CATALOG.some(s=>catKey(s.song,s.artist,s.trackId)===k);}
+function guessCat(r){const g=(r.primaryGenreName||"").toLowerCase();
+  if(g.indexOf("children")>=0)return "kids";
+  if(g.indexOf("soundtrack")>=0||g.indexOf("disney")>=0)return "disney";
+  if(hasHebrew(r.trackName)||hasHebrew(r.artistName))return "ilpop";
+  return "intl";}
+function itunesSearch(term){
+  return new Promise((resolve,reject)=>{
+    const cb="itcb"+Math.random().toString(36).slice(2);let done=false;
+    const s=document.createElement("script");
+    const to=setTimeout(()=>{if(!done){done=true;cleanup();reject(new Error("timeout"));}},9000);
+    function cleanup(){clearTimeout(to);try{delete window[cb];}catch(e){window[cb]=undefined;}if(s.parentNode)s.remove();}
+    window[cb]=(data)=>{if(done)return;done=true;cleanup();resolve((data&&data.results)||[]);};
+    s.onerror=()=>{if(done)return;done=true;cleanup();reject(new Error("net"));};
+    s.src="https://itunes.apple.com/search?media=music&entity=song&limit=12&country=IL&term="+encodeURIComponent(term)+"&callback="+cb;
+    document.body.appendChild(s);
+  });
+}
+let prevBtn=null;
+function stopPreview(){const p=el("prev");if(p)p.pause();if(prevBtn){prevBtn.textContent="▶︎";prevBtn=null;}}
+function previewPlay(url,btn){
+  const p=el("prev");
+  if(prevBtn===btn&&!p.paused){p.pause();btn.textContent="▶︎";prevBtn=null;return;}
+  stopPreview();p.src=url;p.play().then(()=>{btn.textContent="❚❚";prevBtn=btn;}).catch(()=>toast("לא הצלחתי לנגן"));
+  p.onended=()=>{if(prevBtn)prevBtn.textContent="▶︎";prevBtn=null;};
+}
+async function cloudAddSong(data){await db.collection("songs").add(Object.assign({createdAt:FV()},data));}
+async function cloudAddSuggestion(data){await db.collection("suggestions").add(Object.assign({status:"pending",createdAt:FV()},data));}
+async function cloudPendingSuggestions(){const q=await db.collection("suggestions").where("status","==","pending").get();const out=[];q.forEach(d=>out.push(Object.assign({id:d.id},d.data())));return out;}
+async function cloudResolveSuggestion(id,status){await db.collection("suggestions").doc(id).update({status:status,resolvedAt:FV()});}
+async function cloudGetAdminHash(){try{const s=await db.collection("admin").doc("config").get();return s.exists?(s.data().pinHash||null):null;}catch(e){return null;}}
+async function cloudSetAdminHash(h){await db.collection("admin").doc("config").set({pinHash:h,createdAt:FV()});}
+
+function resultCard(r,mode){
+  const art=(r.artworkUrl100||"").replace("100x100","200x200");
+  const cat=guessCat(r);const dup=existsInCatalog(r.trackName,r.artistName,r.trackId);
+  const card=document.createElement("div");card.className="card";card.style.padding="12px";
+  let catSel="";
+  if(mode==="add")catSel='<select class="fld catsel" style="padding:8px;font-size:.9rem;width:auto;letter-spacing:0">'+Object.keys(CATS).map(k=>'<option value="'+k+'"'+(k===cat?' selected':'')+'>'+CATS[k]+'</option>').join("")+'</select>';
+  const btnLabel=mode==="add"?"➕ הוסף למשחק":(dup?"כבר קיים ✓":"הצע לאדמין");
+  card.innerHTML='<div style="display:flex;gap:10px;align-items:center">'
+    +'<img src="'+esc(art)+'" alt="" style="width:52px;height:52px;border-radius:10px;object-fit:cover;flex:none;background:var(--surface-2)">'
+    +'<div style="flex:1;min-width:0"><div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(r.trackName)+'</div><div class="muted" style="font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(r.artistName)+'</div></div>'
+    +'<button class="icon-btn prevb" aria-label="השמעה">▶︎</button></div>'
+    +'<div style="display:flex;gap:8px;align-items:center;margin-top:10px">'+catSel+'<button class="btn addb" style="flex:1;padding:12px">'+btnLabel+'</button></div>';
+  const pb=card.querySelector(".prevb");if(r.previewUrl)pb.onclick=()=>previewPlay(r.previewUrl,pb);else pb.disabled=true;
+  const ab=card.querySelector(".addb");
+  if(dup&&mode!=="add")ab.disabled=true;
+  ab.onclick=async()=>{
+    ab.disabled=true;
+    const chosenCat=mode==="add"?card.querySelector(".catsel").value:cat;
+    const data={song:r.trackName,artist:r.artistName,cat:chosenCat,audio:r.previewUrl,art:art,trackId:r.trackId||0};
+    try{
+      if(mode==="add"){await cloudAddSong(data);await loadCatalog();toast("השיר נוסף למשחק! 🎉");ab.textContent="נוסף ✓";}
+      else{await cloudAddSuggestion(Object.assign({byName:S.name,byAvatar:S.avatar},data));stopPreview();toast("ההצעה נשלחה לאדמין! 🎵");show("home");}
+    }catch(e){toast("לא הצלחתי, נסו שוב");ab.disabled=false;}
+  };
+  return card;
+}
+function renderResults(container,results,mode){
+  container.innerHTML="";
+  const list=(results||[]).filter(r=>r.previewUrl&&r.trackName);
+  if(!list.length){container.innerHTML='<p class="muted">לא נמצאו תוצאות עם תצוגה מקדימה. נסו שם אחר.</p>';return;}
+  list.forEach(r=>container.appendChild(resultCard(r,mode)));
+}
+function openSuggest(){if(!CLOUD){toast("אין חיבור לרשת כרגע");return;}el("sgQuery").value="";el("sgResults").innerHTML="";stopPreview();show("suggest");el("sgQuery").focus();}
+async function doSuggestSearch(){const t=el("sgQuery").value.trim();if(t.length<2){toast("הקלידו שם לחיפוש");return;}stopPreview();el("sgResults").innerHTML='<p class="muted">מחפש… 🔎</p>';try{const r=await itunesSearch(t);renderResults(el("sgResults"),r,"suggest");}catch(e){el("sgResults").innerHTML='<p class="offline">שגיאת חיפוש. נסו שוב.</p>';}}
+
+/* ---- admin ---- */
+let adminHashCache=null;
+async function openAdminLogin(){
+  if(!CLOUD){toast("אין חיבור לרשת כרגע");return;}
+  if(S.admin){openAdmin();return;}
+  adminHashCache=await cloudGetAdminHash();
+  if(adminHashCache===null){el("alTitle").textContent="קביעת קוד אדמין";el("alHint").textContent="כניסה ראשונה — בחרו קוד אדמין (4 תווים לפחות)";}
+  else{el("alTitle").textContent="הזינו קוד אדמין";el("alHint").textContent="הקוד הסודי של האדמין";}
+  el("alPin").value="";show("adminLogin");el("alPin").focus();
+}
+async function adminLoginFlow(){
+  const code=el("alPin").value.trim();if(code.length<4){toast("קוד של 4 תווים לפחות");return;}
+  el("alGo").disabled=true;
+  try{
+    const h=await sha256("admin:"+code);
+    if(adminHashCache===null){await cloudSetAdminHash(h);S.admin=true;save();toast("קוד האדמין נקבע ✅");openAdmin();}
+    else if(h===adminHashCache){S.admin=true;save();openAdmin();}
+    else toast("קוד שגוי");
+  }catch(e){toast("שגיאה");}
+  el("alGo").disabled=false;
+}
+function openAdmin(){
+  stopPreview();show("admin");
+  document.querySelectorAll("#admin .seg button").forEach(b=>b.classList.toggle("on",b.dataset.atab==="pending"));
+  el("adPending").style.display="flex";el("adAdd").style.display="none";
+  el("adResults").innerHTML="";el("adQuery").value="";
+  renderPending();
+}
+async function renderPending(){
+  const w=el("adPending");w.innerHTML='<p class="muted">טוען…</p>';
+  if(!CLOUD){w.innerHTML='<p class="offline">אין חיבור</p>';return;}
+  let list=[];try{list=await cloudPendingSuggestions();}catch(e){w.innerHTML='<p class="offline">שגיאה בטעינה</p>';return;}
+  if(!list.length){w.innerHTML='<p class="muted">אין הצעות ממתינות 🎉</p>';return;}
+  w.innerHTML="";
+  list.forEach(s=>{
+    const card=document.createElement("div");card.className="card";card.style.padding="12px";
+    const catOpts=Object.keys(CATS).map(k=>'<option value="'+k+'"'+(k===(s.cat||"intl")?' selected':'')+'>'+CATS[k]+'</option>').join("");
+    card.innerHTML='<div style="display:flex;gap:10px;align-items:center">'
+      +'<img src="'+esc(s.art||"")+'" alt="" style="width:48px;height:48px;border-radius:10px;object-fit:cover;flex:none;background:var(--surface-2)">'
+      +'<div style="flex:1;min-width:0"><div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(s.song)+'</div><div class="muted" style="font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(s.artist||"")+'</div><div class="muted" style="font-size:.72rem">הציע/ה: '+esc(s.byName||"—")+' '+esc(s.byAvatar||"")+'</div></div>'
+      +'<button class="icon-btn prevb" aria-label="השמעה">▶︎</button></div>'
+      +'<div style="display:flex;gap:8px;align-items:center;margin-top:10px">'
+      +'<select class="fld catsel" style="padding:8px;font-size:.9rem;width:auto;letter-spacing:0">'+catOpts+'</select>'
+      +'<button class="btn okb" style="flex:1;padding:12px">✅ אשר</button>'
+      +'<button class="btn sec rejb" style="flex:0 0 96px;padding:12px">❌ דחה</button></div>';
+    const pb=card.querySelector(".prevb");if(s.audio)pb.onclick=()=>previewPlay(s.audio,pb);else pb.disabled=true;
+    card.querySelector(".okb").onclick=async(ev)=>{ev.target.disabled=true;try{await cloudAddSong({song:s.song,artist:s.artist,cat:card.querySelector(".catsel").value,audio:s.audio,art:s.art||"",trackId:s.trackId||0});await cloudResolveSuggestion(s.id,"approved");await loadCatalog();toast("אושר ונוסף! 🎉");card.remove();if(!el("adPending").querySelector(".card"))renderPending();}catch(e){toast("שגיאה");ev.target.disabled=false;}};
+    card.querySelector(".rejb").onclick=async(ev)=>{ev.target.disabled=true;try{await cloudResolveSuggestion(s.id,"rejected");toast("ההצעה נדחתה");card.remove();if(!el("adPending").querySelector(".card"))renderPending();}catch(e){toast("שגיאה");ev.target.disabled=false;}};
+    w.appendChild(card);
+  });
+}
+async function doAdminSearch(){const t=el("adQuery").value.trim();if(t.length<2){toast("הקלידו שם לחיפוש");return;}stopPreview();el("adResults").innerHTML='<p class="muted">מחפש… 🔎</p>';try{const r=await itunesSearch(t);renderResults(el("adResults"),r,"add");}catch(e){el("adResults").innerHTML='<p class="offline">שגיאת חיפוש. נסו שוב.</p>';}}
+
 /* ================= GAME ================= */
 let G=null;
 function startGame(mode){
   let set;
-  if(mode==="daily")set=pickSet(DAILY_N,hashStr("daily-"+dayStr()));
+  if(mode==="daily")set=pickSet(DAILY_N,hashStr("daily-"+dayStr()),CATALOG.slice().sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0));
   else set=pickSet(8,null);
   G={mode,set,i:0,score:0,streak:0,results:[],listenMs:0,playing:false,t0:0,phase:"ready",answered:false,newBadges:[],bonusLocked:0};
   show("game");loadRound();
@@ -537,7 +707,7 @@ function goGuess(){
   G.bonusLocked=speedBonus();G.phase="guess";setActions("guess");el("revealName").innerHTML='<div class="qmark">מי מהם? ⬇️</div>';
 }
 function renderOptions(wrap){
-  const s=G.set[G.i];let others=SONGS.filter(x=>x.id!==s.id);let same=others.filter(x=>x.cat===s.cat);
+  const s=G.set[G.i];let others=CATALOG.filter(x=>x.id!==s.id);let same=others.filter(x=>x.cat===s.cat);
   shuffle(same);shuffle(others);const picks=[];
   for(const x of same){if(picks.length>=3)break;if(!picks.find(p=>p.song===x.song))picks.push(x);}
   for(const x of others){if(picks.length>=3)break;if(!picks.find(p=>p.song===x.song)&&x.song!==s.song)picks.push(x);}
@@ -712,7 +882,7 @@ async function loginFlow(){
   }catch(e){toast("שגיאה");}
   el("loginGo").disabled=false;
 }
-function enterApp(){obStack=[];bindApp();renderHome();show("home");}
+function enterApp(){obStack=[];bindApp();loadCatalog();renderHome();show("home");}
 
 /* ================= app bind ================= */
 let appBound=false;
@@ -731,7 +901,20 @@ function bindApp(){
   el("switchUser").onclick=switchUser;
   el("challengeBtn").onclick=openChallengePicker;
   el("chBack").onclick=()=>show("result");
-  document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".seg button").forEach(x=>x.classList.remove("on"));b.classList.add("on");lbTab=b.dataset.tab;subscribeLeaderboard(lbTab);});
+  document.querySelectorAll("#home .seg button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#home .seg button").forEach(x=>x.classList.remove("on"));b.classList.add("on");lbTab=b.dataset.tab;subscribeLeaderboard(lbTab);});
+  // suggest a song + admin
+  el("suggestBtn").onclick=openSuggest;
+  el("adminBtn").onclick=openAdminLogin;
+  el("sgBack").onclick=()=>{stopPreview();show("home");};
+  el("sgSearch").onclick=doSuggestSearch;
+  el("sgQuery").addEventListener("keydown",e=>{if(e.key==="Enter")doSuggestSearch();});
+  el("alBack").onclick=()=>show("home");
+  el("alGo").onclick=adminLoginFlow;
+  el("alPin").addEventListener("keydown",e=>{if(e.key==="Enter")adminLoginFlow();});
+  el("adBack").onclick=()=>{stopPreview();show("home");};
+  el("adSearch").onclick=doAdminSearch;
+  el("adQuery").addEventListener("keydown",e=>{if(e.key==="Enter")doAdminSearch();});
+  document.querySelectorAll("#admin .seg button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#admin .seg button").forEach(x=>x.classList.remove("on"));b.classList.add("on");const t=b.dataset.atab;el("adPending").style.display=t==="pending"?"flex":"none";el("adAdd").style.display=t==="add"?"flex":"none";if(t==="pending")renderPending();});
   document.addEventListener("keydown",e=>{if(el("game").classList.contains("on")&&e.code==="Space"){e.preventDefault();if(G&&G.phase!=="guess"&&!G.answered)togglePlay();}});
 }
 function switchUser(){
@@ -758,7 +941,7 @@ function boot(){
   load();
   if(S.theme)document.documentElement.setAttribute("data-theme",S.theme);
   bindOnboarding();
-  if(S.studentId&&S.classCode&&S.name){bindApp();renderHome();show("home");}
+  if(S.studentId&&S.classCode&&S.name){bindApp();loadCatalog();renderHome();show("home");}
   else{obStack=[];show("welcome");}
 }
 updTickLoop();
