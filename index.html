@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>נחשי את השיר</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ff2d87">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Secular+One&family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fff2f7; --bg-2:#ffe3ef; --surface:#ffffff; --surface-2:#fff0f6;
+  --ink:#2a1230; --muted:#8a6a86; --accent:#ff2d87; --accent-ink:#ffffff;
+  --gold:#ffb020; --gold-ink:#5a3a00; --good:#17b890; --bad:#ff5a6a;
+  --line:#f3cfe1; --ring:#ff2d87; --shadow:0 14px 34px rgba(190,30,110,.16);
+  --radius:24px; color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#1a0e22; --bg-2:#241031; --surface:#2a1636; --surface-2:#34193f;
+  --ink:#ffe9f4; --muted:#c79cc0; --accent:#ff4d98; --accent-ink:#2a0417;
+  --gold:#ffc24d; --gold-ink:#3a2600; --good:#2ad1a6; --bad:#ff6e7c;
+  --line:#43224f; --ring:#ff4d98; --shadow:0 16px 40px rgba(0,0,0,.45); color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#1a0e22; --bg-2:#241031; --surface:#2a1636; --surface-2:#34193f;
+  --ink:#ffe9f4; --muted:#c79cc0; --accent:#ff4d98; --accent-ink:#2a0417;
+  --gold:#ffc24d; --gold-ink:#3a2600; --good:#2ad1a6; --bad:#ff6e7c;
+  --line:#43224f; --ring:#ff4d98; --shadow:0 16px 40px rgba(0,0,0,.45); color-scheme:dark;}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:linear-gradient(170deg,var(--bg),var(--bg-2));color:var(--ink);
+  font-family:"Rubik",system-ui,"Segoe UI",Arial,sans-serif;-webkit-tap-highlight-color:transparent;overflow:hidden}
+.wrap{height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
+.screen{flex:1;min-height:0;display:none;flex-direction:column;gap:14px;padding:12px 0 18px;overflow-y:auto}
+.screen.on{display:flex}
+h1,h2,h3{font-family:"Secular One",system-ui,sans-serif;font-weight:400;margin:0;letter-spacing:.2px;text-wrap:balance}
+button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none}
+.btn{font-family:"Secular One",sans-serif;font-size:1.15rem;border-radius:18px;padding:16px 18px;
+  background:var(--accent);color:var(--accent-ink);box-shadow:var(--shadow);transition:transform .12s,filter .12s;width:100%}
+.btn:active{transform:translateY(2px) scale(.99)}
+.btn.sec{background:var(--surface);color:var(--ink);border:2px solid var(--line);box-shadow:none}
+.btn.ghost{background:transparent;color:var(--muted);box-shadow:none;padding:10px}
+.btn:disabled{opacity:.5}
+.topbar{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.icon-btn{width:42px;height:42px;border-radius:14px;background:var(--surface);display:grid;place-items:center;font-size:1.2rem;border:1.5px solid var(--line)}
+.brand{display:flex;align-items:center;gap:8px;font-family:"Secular One",sans-serif;font-size:1.05rem}
+.dot-live{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 25%,transparent)}
+.hero{background:var(--surface);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);border:1.5px solid var(--line);text-align:center}
+.hero .kicker{color:var(--accent);font-family:"Secular One",sans-serif;font-size:.95rem}
+.hero h1{font-size:2.4rem;line-height:1.02;margin:6px 0 4px}
+.hero p{color:var(--muted);margin:0;font-size:.98rem}
+.equal{display:inline-flex;gap:3px;align-items:flex-end;height:22px;margin-bottom:4px}
+.equal i{width:5px;background:var(--accent);border-radius:3px;animation:eq 1s ease-in-out infinite}
+.equal i:nth-child(2){animation-delay:.15s;background:var(--gold)} .equal i:nth-child(3){animation-delay:.3s}
+.equal i:nth-child(4){animation-delay:.45s;background:var(--gold)} .equal i:nth-child(5){animation-delay:.6s}
+@keyframes eq{0%,100%{height:6px}50%{height:22px}}
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--surface);border:1.5px solid var(--line);border-radius:18px;padding:12px 8px;text-align:center}
+.stat b{display:block;font-family:"Secular One",sans-serif;font-size:1.5rem;color:var(--ink);font-variant-numeric:tabular-nums}
+.stat span{font-size:.78rem;color:var(--muted)}
+.card{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.card h3{font-size:1.15rem;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.daily-cta{display:flex;align-items:center;gap:14px}.daily-cta .big{flex:1}
+.daily-cta .play-chip{width:60px;height:60px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:1.6rem;box-shadow:var(--shadow);flex:none}
+.muted{color:var(--muted);font-size:.88rem}
+.lead{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.lead li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--surface-2)}
+.lead li.me{background:color-mix(in srgb,var(--accent) 15%,var(--surface));border:1.5px solid var(--accent)}
+.lead .rank{font-family:"Secular One",sans-serif;width:26px;color:var(--accent);text-align:center}
+.lead .av{font-size:1.1rem}
+.lead .nm{flex:1;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lead .sc{font-family:"Secular One",sans-serif;font-variant-numeric:tabular-nums}
+.badges{display:flex;flex-wrap:wrap;gap:8px}
+.badge{display:flex;align-items:center;gap:6px;background:var(--surface-2);border:1.5px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.85rem;font-weight:500}
+.badge.lock{opacity:.45;filter:grayscale(.4)}.badge .em{font-size:1.05rem}
+.seg{display:flex;background:var(--surface-2);border-radius:14px;padding:4px;gap:4px;margin-bottom:10px}
+.seg button{flex:1;padding:8px;border-radius:10px;font-family:"Secular One",sans-serif;font-size:.95rem;color:var(--muted)}
+.seg button.on{background:var(--accent);color:var(--accent-ink)}
+.codechip{display:inline-flex;align-items:center;gap:8px;background:var(--surface-2);border:1.5px dashed var(--accent);border-radius:12px;padding:8px 14px;font-family:"Secular One",sans-serif;letter-spacing:2px;font-size:1.2rem}
+.banner{background:linear-gradient(120deg,var(--accent),var(--gold));color:#fff;border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow)}
+.banner b{font-family:"Secular One",sans-serif}
+.banner .row{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.banner .btn{width:auto;padding:10px 16px;background:#fff;color:var(--accent)}
+.game-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pill{background:var(--surface);border:1.5px solid var(--line);border-radius:999px;padding:6px 14px;font-family:"Secular One",sans-serif;font-variant-numeric:tabular-nums;display:flex;gap:6px;align-items:center}
+.progress{display:flex;gap:6px;justify-content:center;align-items:center}
+.progress i{width:26px;height:8px;border-radius:6px;background:var(--line)}
+.progress i.done{background:var(--good)}.progress i.cur{background:var(--accent)}
+.progress .cnt{font-family:"Secular One",sans-serif;color:var(--muted);font-size:.9rem}
+.stage{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
+.cover{width:min(60vw,220px);aspect-ratio:1;border-radius:28px;background:var(--surface-2);border:1.5px solid var(--line);display:grid;place-items:center;overflow:hidden;position:relative;box-shadow:var(--shadow)}
+.cover .disc{width:70%;aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle at center,#000 0 2px,#111 2px 6px);display:grid;place-items:center}
+.cover .disc::after{content:"";width:26%;aspect-ratio:1;border-radius:50%;background:var(--accent)}
+.cover.spin .disc{animation:spin 3s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.cover img{width:100%;height:100%;object-fit:cover}
+.reveal-name{min-height:52px}
+.reveal-name .t{font-family:"Secular One",sans-serif;font-size:1.5rem}.reveal-name .a{color:var(--muted)}
+.qmark{font-family:"Secular One",sans-serif;font-size:1.4rem;color:var(--muted)}
+.play-btn{width:118px;height:118px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:3rem;display:grid;place-items:center;box-shadow:0 12px 30px color-mix(in srgb,var(--accent) 45%,transparent);transition:transform .12s}
+.play-btn:active{transform:scale(.95)}.play-btn.playing{background:var(--gold);color:var(--gold-ink)}
+.timer{font-family:"Secular One",sans-serif;font-variant-numeric:tabular-nums;font-size:1rem;color:var(--muted)}
+.speed{display:flex;align-items:center;gap:8px;justify-content:center;color:var(--muted);font-size:.9rem}
+.speed .bar{width:140px;height:10px;border-radius:6px;background:var(--line);overflow:hidden}
+.speed .bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--accent));transition:width .25s}
+.actions{display:flex;flex-direction:column;gap:10px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:14px 10px;text-align:center;min-height:68px;display:flex;flex-direction:column;justify-content:center;gap:2px;transition:transform .1s,border-color .15s}
+.opt:active{transform:scale(.98)}
+.opt .s{font-family:"Secular One",sans-serif;font-size:1.05rem;line-height:1.1}.opt .ar{font-size:.78rem;color:var(--muted)}
+.opt.correct{border-color:var(--good);background:color-mix(in srgb,var(--good) 16%,var(--surface))}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 16%,var(--surface))}
+.opt:disabled{cursor:default}
+.feedback{font-family:"Secular One",sans-serif;font-size:1.3rem;text-align:center}
+.feedback.good{color:var(--good)}.feedback.bad{color:var(--bad)}
+.pointpop{font-family:"Secular One",sans-serif;font-size:1.05rem;color:var(--gold-ink);background:var(--gold);display:inline-block;padding:4px 14px;border-radius:999px}
+.result-hero{text-align:center;background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);padding:24px 18px;box-shadow:var(--shadow)}
+.result-hero .score{font-family:"Secular One",sans-serif;font-size:4rem;color:var(--accent);line-height:1}
+.result-hero .label{color:var(--muted)}.emoji-burst{font-size:2.6rem}
+.rows{display:flex;flex-direction:column;gap:8px}
+.rrow{display:flex;justify-content:space-between;padding:10px 12px;background:var(--surface-2);border-radius:12px;font-size:.95rem}
+.rrow b{font-family:"Secular One",sans-serif;font-variant-numeric:tabular-nums}
+.toast{position:fixed;inset-inline:0;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;justify-content:center;pointer-events:none;z-index:50}
+.toast>div{background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:500;box-shadow:var(--shadow);opacity:0;transform:translateY(12px);transition:.25s;max-width:90%;text-align:center}
+.toast.show>div{opacity:1;transform:none}
+.center-col{display:flex;flex-direction:column;gap:14px;align-items:stretch;text-align:center;margin:auto 0;width:100%}
+input.fld{font-family:"Rubik",sans-serif;font-size:1.15rem;text-align:center;padding:14px;border-radius:16px;border:2px solid var(--line);background:var(--surface);color:var(--ink);width:100%}
+input.fld:focus{outline:none;border-color:var(--ring)}
+.pin{letter-spacing:12px;font-family:"Secular One",sans-serif}
+.avgrid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.avgrid button{width:46px;height:46px;border-radius:14px;font-size:1.5rem;background:var(--surface-2);border:2px solid var(--line);display:grid;place-items:center}
+.avgrid button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--surface))}
+.student-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.student-chips button{display:flex;align-items:center;gap:8px;background:var(--surface);border:2px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:500}
+.student-chips button .av{font-size:1.1rem}
+.linkrow{display:flex;gap:8px}.linkrow .btn{flex:1}
+.offline{font-size:.8rem;color:var(--bad);text-align:center}
+:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:360px){.hero h1{font-size:2rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- WELCOME / ONBOARDING -->
+  <section id="welcome" class="screen">
+    <div class="center-col">
+      <div class="equal"><i></i><i></i><i></i><i></i><i></i></div>
+      <h1 style="font-size:2.6rem">נחשי את השיר</h1>
+      <p class="muted">משחק זיהוי השירים של הכיתה 🎵<br>מזהות מהר, צוברות נקודות, ומתחרות על המקום הראשון בכיתה.</p>
+      <button class="btn" id="goJoin">🙋‍♀️ הצטרפי לכיתה (יש לי קוד)</button>
+      <button class="btn sec" id="goCreate">✨ פתחי כיתה חדשה</button>
+    </div>
+  </section>
+
+  <!-- CREATE CLASS -->
+  <section id="createClass" class="screen">
+    <div class="topbar"><button class="icon-btn obk">→</button><div class="brand">כיתה חדשה</div><span></span></div>
+    <div class="center-col">
+      <h2 style="font-size:1.6rem">איך קוראים לכיתה?</h2>
+      <p class="muted">למשל "ה'2 של המורה דנה"</p>
+      <input class="fld" id="className" maxlength="30" placeholder="שם הכיתה">
+      <button class="btn" id="createClassGo">צרי כיתה וקבלי קוד</button>
+    </div>
+  </section>
+
+  <!-- SHOW CODE after create -->
+  <section id="classReady" class="screen">
+    <div class="center-col">
+      <div class="emoji-burst">🎉</div>
+      <h2 style="font-size:1.6rem">הכיתה נוצרה!</h2>
+      <p class="muted">שתפי את הקוד הזה עם החברות — הן מזינות אותו כדי להצטרף:</p>
+      <div style="display:flex;justify-content:center"><span class="codechip" id="newCode">—</span></div>
+      <button class="btn sec" id="copyCode">📋 העתקת הקוד</button>
+      <button class="btn" id="codeNext">עכשיו נרשמת גם את 👇</button>
+    </div>
+  </section>
+
+  <!-- JOIN: enter code -->
+  <section id="join" class="screen">
+    <div class="topbar"><button class="icon-btn obk">→</button><div class="brand">הצטרפות לכיתה</div><span></span></div>
+    <div class="center-col">
+      <h2 style="font-size:1.6rem">מה קוד הכיתה?</h2>
+      <p class="muted">הקוד שקיבלת מהמורה או מחברה</p>
+      <input class="fld" id="joinCode" maxlength="6" autocapitalize="characters" placeholder="ABCDE" style="text-transform:uppercase;letter-spacing:6px;font-family:'Secular One'">
+      <button class="btn" id="joinGo">המשך</button>
+    </div>
+  </section>
+
+  <!-- IDENTITY: pick existing student or new -->
+  <section id="identity" class="screen">
+    <div class="topbar"><button class="icon-btn obk">→</button><div class="brand" id="idClassName">הכיתה</div><span></span></div>
+    <div class="center-col">
+      <h2 style="font-size:1.5rem">מי את?</h2>
+      <div class="student-chips" id="studentChips"></div>
+      <button class="btn" id="newStudent">➕ אני חדשה כאן</button>
+    </div>
+  </section>
+
+  <!-- NEW STUDENT form -->
+  <section id="newStudentForm" class="screen">
+    <div class="topbar"><button class="icon-btn obk">→</button><div class="brand">הרשמה</div><span></span></div>
+    <div class="center-col">
+      <h2 style="font-size:1.4rem">בחרי שם, אווטאר וקוד סודי</h2>
+      <input class="fld" id="nsName" maxlength="12" placeholder="השם שלך">
+      <div class="avgrid" id="avGrid"></div>
+      <p class="muted" style="margin:0">קוד סודי בן 4 ספרות (כדי להיכנס שוב):</p>
+      <input class="fld pin" id="nsPin" inputmode="numeric" maxlength="4" placeholder="••••">
+      <button class="btn" id="nsGo">מצטרפת! 🎶</button>
+    </div>
+  </section>
+
+  <!-- LOGIN (existing student PIN) -->
+  <section id="login" class="screen">
+    <div class="topbar"><button class="icon-btn obk">→</button><div class="brand">כניסה</div><span></span></div>
+    <div class="center-col">
+      <div class="emoji-burst" id="loginAv">🎤</div>
+      <h2 style="font-size:1.5rem" id="loginName">שלום!</h2>
+      <p class="muted">הקלידי את הקוד הסודי שלך</p>
+      <input class="fld pin" id="loginPin" inputmode="numeric" maxlength="4" placeholder="••••">
+      <button class="btn" id="loginGo">כניסה</button>
+    </div>
+  </section>
+
+  <!-- HOME -->
+  <section id="home" class="screen">
+    <div class="topbar">
+      <div class="brand"><span class="dot-live"></span> נחשי את השיר</div>
+      <div style="display:flex;gap:8px">
+        <button class="icon-btn" id="soundBtn" aria-label="צליל">🔊</button>
+        <button class="icon-btn" id="themeBtn" aria-label="מצב תצוגה">🌙</button>
+      </div>
+    </div>
+
+    <div id="challengeBanner"></div>
+
+    <div class="hero">
+      <div class="equal"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="kicker" id="helloKicker">שלום!</div>
+      <h1>איזה שיר זה?</h1>
+      <p id="classLine" class="muted"></p>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat"><b id="sBest">0</b><span>שיא אישי</span></div>
+      <div class="stat"><b id="sStreak">0</b><span>ימים ברצף 🔥</span></div>
+      <div class="stat"><b id="sBadges">0</b><span>תגים</span></div>
+    </div>
+
+    <div class="card">
+      <h3>⭐ האתגר היומי</h3>
+      <div class="daily-cta">
+        <div class="big">
+          <div id="dailyState" style="font-family:'Secular One';font-size:1.1rem">5 שירים חדשים כל יום</div>
+          <div class="muted" id="dailySub">אותם 5 שירים לכל הכיתה — מי תזהה הכי מהר?</div>
+        </div>
+        <button class="play-chip" id="dailyPlay" aria-label="התחילי אתגר יומי">▶︎</button>
+      </div>
+    </div>
+
+    <button class="btn sec" id="freeBtn">🎧 משחק חופשי — שיר אחרי שיר</button>
+
+    <div class="card">
+      <h3>🏆 לוח הכיתה</h3>
+      <div class="seg"><button data-tab="today" class="on">היום</button><button data-tab="all">כל הזמנים</button></div>
+      <ul class="lead" id="leadList"><li class="muted" style="background:none">טוען…</li></ul>
+      <div id="leadOffline"></div>
+    </div>
+
+    <div class="card">
+      <h3>🎖️ התגים שלך</h3>
+      <div class="badges" id="badgeList"></div>
+    </div>
+
+    <div class="linkrow">
+      <button class="btn ghost" id="showCode">קוד הכיתה 🔑</button>
+      <button class="btn ghost" id="switchUser">החלפת שחקנית ✎</button>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section id="game" class="screen">
+    <div class="game-head">
+      <button class="icon-btn" id="quitBtn" aria-label="חזרה">→</button>
+      <div class="progress" id="progress"></div>
+      <div class="pill"><span class="em">⭐</span><span id="gScore">0</span></div>
+    </div>
+    <div class="stage">
+      <div class="cover" id="cover"><div class="disc"></div></div>
+      <div class="reveal-name" id="revealName"><div class="qmark">מה השיר?</div></div>
+      <button class="play-btn" id="playBtn" aria-label="נגני / עצרי">▶︎</button>
+      <div class="timer" id="timer">שמעת 0.0 שנ׳</div>
+      <div class="speed" id="speedWrap">
+        <span>בונוס מהירות</span><span class="bar"><i id="speedBar" style="width:100%"></i></span><span id="speedVal">+10</span>
+      </div>
+    </div>
+    <div class="actions" id="actions"></div>
+  </section>
+
+  <!-- RESULT -->
+  <section id="result" class="screen">
+    <div class="topbar"><div class="brand"><span class="dot-live"></span> סיכום</div><span></span></div>
+    <div class="result-hero"><div class="emoji-burst" id="resEmoji">🎉</div><div class="score" id="resScore">0</div><div class="label" id="resLabel">נקודות</div></div>
+    <div id="challengeResult"></div>
+    <div class="rows" id="resRows"></div>
+    <div class="card" id="resBadges" style="display:none"><h3>🎖️ תגים חדשים!</h3><div class="badges" id="resBadgeList"></div></div>
+    <div class="actions">
+      <button class="btn" id="challengeBtn">🥊 אתגרי חברה לנצח אותך</button>
+      <button class="btn sec" id="againBtn">שוב 🔁</button>
+      <button class="btn ghost" id="toHome">לדף הבית</button>
+    </div>
+  </section>
+
+  <!-- CHALLENGE picker -->
+  <section id="challenge" class="screen">
+    <div class="topbar"><button class="icon-btn" id="chBack">→</button><div class="brand">אתגר חברה</div><span></span></div>
+    <div class="center-col">
+      <h2 style="font-size:1.4rem">את מי לאתגר?</h2>
+      <p class="muted">היא תקבל הודעה לנסות להביס את <b id="chScore">0</b> הנקודות שלך באתגר של היום.</p>
+      <div class="student-chips" id="chChips"></div>
+    </div>
+  </section>
+
+</div>
+
+<div class="toast" id="toast"><div id="toastMsg"></div></div>
+<audio id="au" preload="auto"></audio>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+/* ---------------- Firebase ---------------- */
+const firebaseConfig = {
+  apiKey: "AIzaSyB6m6Qo7Tr-d_MYPy48mkSrLM97IrErd0U",
+  authDomain: "song-game-e9f75.firebaseapp.com",
+  projectId: "song-game-e9f75",
+  storageBucket: "song-game-e9f75.firebasestorage.app",
+  messagingSenderId: "206259563615",
+  appId: "1:206259563615:web:2e8985692482a3e97affea"
+};
+let db=null, CLOUD=false;
+try{ if(window.firebase){ firebase.initializeApp(firebaseConfig); db=firebase.firestore(); CLOUD=true; } }catch(e){ console.warn("firebase init failed",e); }
+const FV=()=> (window.firebase&&firebase.firestore.FieldValue.serverTimestamp)?firebase.firestore.FieldValue.serverTimestamp():Date.now();
+
+/* ---------------- Songs ---------------- */
+const SONGS = [{"id":"odeya-papit","song":"פאפית","artist":"אודיה","cat":"ilpop","audio":"audio/odeya-papit.mp3","art":"art/odeya-papit.jpg"},{"id":"odeya-10","song":"עשר רמות מעליו","artist":"אודיה","cat":"ilpop","audio":"audio/odeya-10.mp3","art":"art/odeya-10.jpg"},{"id":"sbe-tudobom","song":"טודו בום","artist":"סטטיק ובן אל","cat":"ilpop","audio":"audio/sbe-tudobom.mp3","art":"art/sbe-tudobom.jpg"},{"id":"frozen-letitgo","song":"Let It Go","artist":"פרוזן","cat":"disney","audio":"audio/frozen-letitgo.mp3","art":"art/frozen-letitgo.jpg"},{"id":"festigal-tak","song":"טאק סופרסטאר","artist":"פסטיגל","cat":"ilpop","audio":"audio/festigal-tak.mp3","art":"art/festigal-tak.jpg"},{"id":"festigal-scoop","song":"סקופ ג'וס","artist":"פסטיגל","cat":"ilpop","audio":"audio/festigal-scoop.mp3","art":"art/festigal-scoop.jpg"},{"id":"yuval-newday","song":"New Day Will Rise","artist":"יובל רפאל","cat":"euro","audio":"audio/yuval-newday.mp3","art":"art/yuval-newday.jpg"},{"id":"arik-aniveata","song":"אני ואתה נשנה את העולם","artist":"אריק איינשטיין","cat":"kids","audio":"audio/arik-aniveata.mp3","art":"art/arik-aniveata.jpg"},{"id":"hana-zelda","song":"חנה זלדה","artist":"מעשה בלביבות","cat":"kids","audio":"audio/hana-zelda.mp3","art":"art/hana-zelda.jpg"},{"id":"noa-panthera","song":"פנתרה","artist":"נועה קירל","cat":"ilpop","audio":"audio/noa-panthera.mp3","art":"art/noa-panthera.jpg"},{"id":"noa-million","song":"Million Dollar","artist":"נועה קירל","cat":"ilpop","audio":"audio/noa-million.mp3","art":"art/noa-million.jpg"},{"id":"ebz-malkat","song":"מלכת השושנים","artist":"עדן בן זקן","cat":"ilpop","audio":"audio/ebz-malkat.mp3","art":"art/ebz-malkat.jpg"},{"id":"ebz-tzoeket","song":"צועקת","artist":"עדן בן זקן","cat":"ilpop","audio":"audio/ebz-tzoeket.mp3","art":"art/ebz-tzoeket.jpg"},{"id":"anna-mizot","song":"מי זאת","artist":"אנה זק","cat":"ilpop","audio":"audio/anna-mizot.mp3","art":"art/anna-mizot.jpg"},{"id":"anna-lishon","song":"לך לישון","artist":"אנה זק","cat":"ilpop","audio":"audio/anna-lishon.mp3","art":"art/anna-lishon.jpg"},{"id":"agam-cupidon","song":"קופידון","artist":"אגם בוחבוט","cat":"ilpop","audio":"audio/agam-cupidon.mp3","art":"art/agam-cupidon.jpg"},{"id":"osher-eynoti","song":"אין אותי","artist":"אושר כהן","cat":"ilpop","audio":"audio/osher-eynoti.mp3","art":"art/osher-eynoti.jpg"},{"id":"peer-mahyihye","song":"מה יהיה מחר","artist":"פאר טסי","cat":"ilpop","audio":"audio/peer-mahyihye.mp3","art":"art/peer-mahyihye.jpg"},{"id":"ebz-tirkedu","song":"תרקדו","artist":"עדן בן זקן","cat":"ilpop","audio":"audio/ebz-tirkedu.mp3","art":"art/ebz-tirkedu.jpg"},{"id":"omer-leylot","song":"לילות וקללות","artist":"עומר אדם","cat":"ilpop","audio":"audio/omer-leylot.mp3","art":"art/omer-leylot.jpg"},{"id":"omer-telaviv","song":"תל אביב","artist":"עומר אדם","cat":"ilpop","audio":"audio/omer-telaviv.mp3","art":"art/omer-telaviv.jpg"},{"id":"sbe-yasu","song":"יאסו","artist":"סטטיק ובן אל","cat":"ilpop","audio":"audio/sbe-yasu.mp3","art":"art/sbe-yasu.jpg"},{"id":"sbe-zahav","song":"זהב","artist":"סטטיק ובן אל","cat":"ilpop","audio":"audio/sbe-zahav.mp3","art":"art/sbe-zahav.jpg"},{"id":"hason-eich","song":"איך שהיא רוקדת","artist":"עדן חסון","cat":"ilpop","audio":"audio/hason-eich.mp3","art":"art/hason-eich.jpg"},{"id":"kdh-golden","song":"Golden","artist":"KPop Demon Hunters","cat":"disney","audio":"audio/kdh-golden.mp3","art":"art/kdh-golden.jpg"},{"id":"moana-howfar","song":"How Far I'll Go","artist":"מואנה","cat":"disney","audio":"audio/moana-howfar.mp3","art":"art/moana-howfar.jpg"},{"id":"sevivon","song":"סביבון סוב סוב סוב","artist":"שיר חנוכה","cat":"kids","audio":"audio/sevivon.mp3","art":"art/sevivon.jpg"},{"id":"ani-purim","song":"אני פורים","artist":"שיר פורים","cat":"kids","audio":"audio/ani-purim.mp3","art":"art/ani-purim.jpg"},{"id":"eden-hurricane","song":"Hurricane","artist":"עדן גולן","cat":"euro","audio":"audio/eden-hurricane.mp3","art":"art/eden-hurricane.jpg"},{"id":"taylor-shake","song":"Shake It Off","artist":"טיילור סוויפט","cat":"intl","audio":"audio/taylor-shake.mp3","art":"art/taylor-shake.jpg"}];
+const CATW={ilpop:70,disney:10,kids:10,euro:5,intl:5};
+const DAILY_N=5;
+const AVATARS=["🎤","🎧","🦄","🌈","⭐","🦋","🐱","🍉","🎸","🌸","🔥","💜","🐶","🦉","🍭","👑"];
+const BADGES={
+  speed:{em:"⚡",name:"אוזן זהב",hint:"זיהית נכון תוך 2 שניות"},
+  streak10:{em:"🔥",name:"רצף של 10",hint:"10 תשובות נכונות ברצף"},
+  perfect:{em:"💯",name:"יומי מושלם",hint:"5 מתוך 5 באתגר היומי"},
+  popqueen:{em:"👑",name:"מלכת הפופ",hint:"20 שירי פופ נכונים"},
+  week:{em:"🗓️",name:"שבוע שלם",hint:"7 ימים ברצף"},
+  explorer:{em:"🧭",name:"חוקרת",hint:"30 שירים במשחק חופשי"}
+};
+
+/* ---------------- state ---------------- */
+const LS="zmrc.v1";
+const el=id=>document.getElementById(id);
+function dayStr(d){d=d||new Date();const m=String(d.getMonth()+1).padStart(2,"0"),dd=String(d.getDate()).padStart(2,"0");return d.getFullYear()+"-"+m+"-"+dd;}
+function defState(){return{classId:"",classCode:"",className:"",studentId:"",name:"",avatar:"🎤",
+  best:0,dayStreak:0,lastDay:"",daily:{date:"",score:null},badges:[],correctPop:0,freeDone:0,sound:true,theme:""};}
+let S=defState();
+function load(){try{const r=JSON.parse(localStorage.getItem(LS));if(r)S=Object.assign(defState(),r);}catch(e){}}
+function save(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
+
+function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function weightedPick(pool,rnd){const tot=pool.reduce((s,x)=>s+(CATW[x.cat]||1),0);let r=rnd()*tot;for(const x of pool){r-=(CATW[x.cat]||1);if(r<=0)return x;}return pool[pool.length-1];}
+function pickSet(n,seed){const rnd=seed!=null?mulberry32(seed):Math.random;const pool=SONGS.slice(),out=[];while(out.length<n&&pool.length){const p=weightedPick(pool,rnd);out.push(p);pool.splice(pool.indexOf(p),1);}return out;}
+async function sha256(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");}
+
+/* ---------------- sfx ---------------- */
+let actx=null;
+function beep(f,d,t,v){if(!S.sound)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type=t||"sine";o.frequency.value=f;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(v||.08,actx.currentTime);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+d);o.start();o.stop(actx.currentTime+d);}catch(e){}}
+const sfxGood=()=>{beep(660,.12,"triangle",.09);setTimeout(()=>beep(990,.18,"triangle",.09),110);};
+const sfxBad=()=>beep(220,.25,"sawtooth",.06);
+const sfxTick=()=>beep(520,.05,"square",.03);
+
+/* ---------------- nav + toast ---------------- */
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));const n=el(id);if(n)n.scrollTop=0;}
+let toastT;function toast(m){el("toastMsg").textContent=m;el("toast").classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>el("toast").classList.remove("show"),2200);}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+/* ---------------- cloud helpers ---------------- */
+const classRef=code=>db.collection("classes").doc(code);
+function genCode(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";for(let i=0;i<5;i++)s+=A[Math.floor(Math.random()*A.length)];return s;}
+async function cloudCreateClass(name){
+  if(!CLOUD)throw new Error("offline");
+  let code;
+  for(let t=0;t<6;t++){code=genCode();const snap=await classRef(code).get();if(!snap.exists)break;code=null;}
+  if(!code)throw new Error("code");
+  await classRef(code).set({name:name,code:code,createdAt:FV()});
+  return code;
+}
+async function cloudGetClass(code){const s=await classRef(code).get();return s.exists?s.data():null;}
+async function cloudStudents(code){const q=await classRef(code).collection("students").get();const out=[];q.forEach(d=>out.push(Object.assign({id:d.id},d.data())));return out;}
+async function cloudCreateStudent(code,name,avatar,pinHash){
+  const ref=await classRef(code).collection("students").add({name:name,avatar:avatar,pinHash:pinHash,bestScore:0,createdAt:FV()});
+  return ref.id;
+}
+async function cloudSubmitDaily(day,score,correct){
+  if(!CLOUD||!S.classCode||!S.studentId)return;
+  try{
+    const entry=classRef(S.classCode).collection("daily").doc(day).collection("entries").doc(S.studentId);
+    const cur=await entry.get();
+    if(!cur.exists||(cur.data().score||0)<score){
+      await entry.set({name:S.name,avatar:S.avatar,score:score,correct:correct,at:FV()});
+    }
+    if(score>(S.best||0)){
+      await classRef(S.classCode).collection("students").doc(S.studentId).update({bestScore:score}).catch(()=>{});
+    }
+  }catch(e){console.warn("submit failed",e);}
+}
+let lbUnsub=null;
+function subscribeLeaderboard(tab){
+  if(!CLOUD||!S.classCode){el("leadOffline").innerHTML='<div class="offline">אין חיבור — הלוח הכיתתי לא זמין כרגע</div>';return;}
+  if(lbUnsub){lbUnsub();lbUnsub=null;}
+  el("leadOffline").innerHTML="";
+  if(tab==="today"){
+    const day=dayStr();
+    lbUnsub=classRef(S.classCode).collection("daily").doc(day).collection("entries").orderBy("score","desc").limit(50)
+      .onSnapshot(q=>{const rows=[];q.forEach(d=>rows.push(d.data()));renderLead(rows,"score");},e=>lbErr(e));
+  }else{
+    lbUnsub=classRef(S.classCode).collection("students").orderBy("bestScore","desc").limit(50)
+      .onSnapshot(q=>{const rows=[];q.forEach(d=>{const x=d.data();if((x.bestScore||0)>0)rows.push({name:x.name,avatar:x.avatar,score:x.bestScore});});renderLead(rows,"score");},e=>lbErr(e));
+  }
+}
+function lbErr(e){console.warn("lb",e);el("leadOffline").innerHTML='<div class="offline">לא מצליח לטעון את הלוח. ודאו שפרסמתם את כללי האבטחה ב‑Firestore.</div>';}
+function renderLead(rows,key){
+  const ll=el("leadList");
+  if(!rows.length){ll.innerHTML='<li class="muted" style="background:none">עוד אף אחת לא שיחקה היום — תהיי הראשונה!</li>';return;}
+  ll.innerHTML="";
+  rows.forEach((r,k)=>{
+    const li=document.createElement("li");
+    if(r.name===S.name)li.classList.add("me");
+    const medal=k===0?"🥇":k===1?"🥈":k===2?"🥉":(k+1);
+    li.innerHTML='<span class="rank">'+medal+'</span><span class="av">'+esc(r.avatar||"🎵")+'</span><span class="nm">'+esc(r.name||"—")+'</span><span class="sc">'+(r[key]||0)+'</span>';
+    ll.appendChild(li);
+  });
+}
+/* challenges */
+let chUnsub=null;
+function subscribeChallenges(){
+  if(!CLOUD||!S.classCode||!S.name)return;
+  if(chUnsub){chUnsub();chUnsub=null;}
+  chUnsub=classRef(S.classCode).collection("challenges").where("toName","==",S.name).where("status","==","pending")
+    .onSnapshot(q=>{const list=[];q.forEach(d=>list.push(Object.assign({id:d.id},d.data())));renderChallengeBanner(list);},e=>console.warn("ch",e));
+}
+function renderChallengeBanner(list){
+  const b=el("challengeBanner");
+  const today=list.filter(c=>c.day===dayStr());
+  if(!today.length){b.innerHTML="";pendingChallenge=null;return;}
+  const c=today[0];pendingChallenge=c;
+  b.innerHTML='<div class="banner"><div class="row"><div>🥊 <b>'+esc(c.fromName)+'</b> מאתגרת אותך!<br><span style="font-size:.9rem">עשתה '+c.fromScore+' נק׳ היום — תביסי אותה</span></div><button class="btn" id="acceptCh">לאתגר ▶︎</button></div></div>';
+  el("acceptCh").onclick=()=>startGame("daily");
+}
+let pendingChallenge=null;
+async function cloudCreateChallenge(toName,day,fromScore){
+  if(!CLOUD)return;
+  await classRef(S.classCode).collection("challenges").add({
+    fromName:S.name,fromAvatar:S.avatar,toName:toName,day:day,fromScore:fromScore,status:"pending",createdAt:FV()});
+}
+async function resolvePendingChallenge(myScore){
+  if(!CLOUD||!pendingChallenge)return null;
+  try{
+    const c=pendingChallenge;
+    await classRef(S.classCode).collection("challenges").doc(c.id).update({toScore:myScore,status:"done",resolvedAt:FV()});
+    const won=myScore>c.fromScore;
+    pendingChallenge=null;
+    return{fromName:c.fromName,fromScore:c.fromScore,myScore:myScore,won:won,tie:myScore===c.fromScore};
+  }catch(e){return null;}
+}
+
+/* ================= GAME ================= */
+let G=null;
+function startGame(mode){
+  let set;
+  if(mode==="daily")set=pickSet(DAILY_N,hashStr("daily-"+dayStr()));
+  else set=pickSet(8,null);
+  G={mode,set,i:0,score:0,streak:0,results:[],listenMs:0,playing:false,t0:0,phase:"ready",answered:false,newBadges:[],bonusLocked:0};
+  show("game");loadRound();
+}
+function loadRound(){
+  const au=el("au");au.pause();au.currentTime=0;
+  const s=G.set[G.i];au.src=s.audio;
+  G.listenMs=0;G.playing=false;G.phase="ready";G.answered=false;lastTickSec=-1;
+  el("cover").className="cover";el("cover").innerHTML='<div class="disc"></div>';
+  el("revealName").innerHTML='<div class="qmark">מה השיר?</div>';
+  el("playBtn").textContent="▶︎";el("playBtn").classList.remove("playing");el("playBtn").style.display="";
+  el("gScore").textContent=G.score;updateSpeed();updateTimer();renderProgress();
+  el("speedWrap").style.visibility="hidden";setActions("ready");
+}
+function renderProgress(){
+  const p=el("progress");p.innerHTML="";
+  if(G.mode==="daily"){for(let k=0;k<G.set.length;k++){const i=document.createElement("i");i.className=k<G.i?"done":(k===G.i?"cur":"");p.appendChild(i);}}
+  else{const c=document.createElement("span");c.className="cnt";c.textContent="שיר "+(G.i+1);p.appendChild(c);}
+}
+function setActions(phase){
+  const a=el("actions");a.innerHTML="";
+  if(phase==="ready"){const h=document.createElement("div");h.className="muted";h.style.textAlign="center";h.textContent="לחצי על הכפתור הגדול כדי לשמוע 🎵";a.appendChild(h);}
+  else if(phase==="listening"){const b=document.createElement("button");b.className="btn";b.textContent="אני יודעת! 🎯";b.onclick=goGuess;a.appendChild(b);}
+  else if(phase==="guess"){const g=document.createElement("div");g.className="opts";g.id="opts";a.appendChild(g);renderOptions(g);}
+}
+let tickTimer=null,lastTickSec=-1;
+function updTickLoop(){
+  if(G&&G.playing){const now=performance.now();G.listenMs+=now-G.t0;G.t0=now;updateTimer();updateSpeed();
+    const sec=Math.floor(G.listenMs/1000);if(sec!==lastTickSec&&sec<10){lastTickSec=sec;sfxTick();}}
+  tickTimer=requestAnimationFrame(updTickLoop);
+}
+function speedBonus(){return Math.max(0,10-Math.floor(G.listenMs/1000));}
+function updateSpeed(){const b=speedBonus();el("speedBar").style.width=(b*10)+"%";el("speedVal").textContent="+"+b;}
+function updateTimer(){el("timer").textContent="שמעת "+(G.listenMs/1000).toFixed(1)+" שנ׳";}
+function togglePlay(){
+  const au=el("au");
+  if(G.phase==="ready"){G.phase="listening";el("speedWrap").style.visibility="visible";setActions("listening");}
+  if(G.playing){au.pause();G.playing=false;el("playBtn").textContent="▶︎";el("playBtn").classList.remove("playing");el("cover").classList.remove("spin");}
+  else{au.play().then(()=>{G.playing=true;G.t0=performance.now();el("playBtn").textContent="❚❚";el("playBtn").classList.add("playing");el("cover").classList.add("spin");}).catch(()=>toast("לא הצלחתי לנגן — נסי שוב"));}
+}
+function goGuess(){
+  const au=el("au");au.pause();G.playing=false;el("playBtn").classList.remove("playing");el("cover").classList.remove("spin");el("playBtn").style.display="none";
+  G.bonusLocked=speedBonus();G.phase="guess";setActions("guess");el("revealName").innerHTML='<div class="qmark">מי מהן? ⬇️</div>';
+}
+function renderOptions(wrap){
+  const s=G.set[G.i];let others=SONGS.filter(x=>x.id!==s.id);let same=others.filter(x=>x.cat===s.cat);
+  shuffle(same);shuffle(others);const picks=[];
+  for(const x of same){if(picks.length>=3)break;if(!picks.find(p=>p.song===x.song))picks.push(x);}
+  for(const x of others){if(picks.length>=3)break;if(!picks.find(p=>p.song===x.song)&&x.song!==s.song)picks.push(x);}
+  const opts=shuffle([s,...picks]);
+  opts.forEach(o=>{const b=document.createElement("button");b.className="opt";b.innerHTML='<span class="s"></span><span class="ar"></span>';
+    b.querySelector(".s").textContent=o.song;b.querySelector(".ar").textContent=o.artist;b.onclick=()=>choose(b,o,s,opts);wrap.appendChild(b);});
+}
+function choose(btn,opt,correct,opts){
+  if(G.answered)return;G.answered=true;el("speedWrap").style.visibility="hidden";
+  const buttons=[...btn.parentNode.children];buttons.forEach(b=>b.disabled=true);
+  const ok=opt.id===correct.id;
+  buttons.forEach((b,k)=>{if(opts[k].id===correct.id)b.classList.add("correct");});
+  if(!ok)btn.classList.add("wrong");
+  const c=el("cover");c.className="cover";c.innerHTML="";const img=new Image();img.src=correct.art;img.alt=correct.song;c.appendChild(img);
+  el("revealName").innerHTML='<div class="t">'+esc(correct.song)+'</div><div class="a">'+esc(correct.artist)+'</div>';
+  let pts=0;
+  if(ok){pts=10+G.bonusLocked;G.score+=pts;G.streak++;if(correct.cat==="ilpop")S.correctPop++;sfxGood();}
+  else{pts=-5;G.score=Math.max(0,G.score-5);G.streak=0;sfxBad();}
+  G.results.push({song:correct.song,ok,pts});
+  if(G.streak>0&&G.streak%10===0){G.score+=15;awardBadge("streak10");toast("רצף של "+G.streak+"! בונוס +15 🔥");}
+  if(ok&&G.bonusLocked>=9)awardBadge("speed");
+  if(S.correctPop>=20)awardBadge("popqueen");
+  el("gScore").textContent=G.score;
+  const a=el("actions");a.innerHTML="";
+  const fb=document.createElement("div");fb.className="feedback "+(ok?"good":"bad");fb.textContent=ok?pickPraise():"אוי, לא נורא!";
+  const pp=document.createElement("div");pp.style.textAlign="center";pp.style.margin="2px 0 8px";
+  pp.innerHTML='<span class="pointpop">'+(pts>=0?"+":"")+pts+' נק׳'+(ok&&G.bonusLocked>0?' (מהירות +'+G.bonusLocked+')':'')+'</span>';
+  const nx=document.createElement("button");nx.className="btn";nx.textContent=(G.i+1<G.set.length)?"השיר הבא ➡️":"סיום וסיכום 🏁";nx.onclick=nextRound;
+  a.appendChild(fb);a.appendChild(pp);a.appendChild(nx);
+}
+function nextRound(){if(G.i+1<G.set.length){G.i++;loadRound();}else finishGame();}
+async function finishGame(){
+  el("au").pause();
+  const correct=G.results.filter(r=>r.ok).length;
+  if(G.mode==="daily"){S.daily={date:dayStr(),score:G.score};if(correct===G.set.length)awardBadge("perfect");}
+  else{S.freeDone+=G.set.length;if(S.freeDone>=30)awardBadge("explorer");}
+  const tk=dayStr();
+  if(S.lastDay!==tk){const y=new Date();y.setDate(y.getDate()-1);const yk=dayStr(y);S.dayStreak=(S.lastDay===yk)?S.dayStreak+1:1;S.lastDay=tk;if(S.dayStreak>0&&S.dayStreak%7===0){G.score+=30;awardBadge("week");}}
+  if(G.score>S.best)S.best=G.score;
+  save();
+  let chRes=null;
+  if(G.mode==="daily"){await cloudSubmitDaily(tk,G.score,correct);chRes=await resolvePendingChallenge(G.score);}
+  renderResult(correct,chRes);
+}
+function renderResult(correct,chRes){
+  show("result");
+  el("resScore").textContent=G.score;
+  const pct=correct/G.set.length;
+  el("resEmoji").textContent=pct===1?"🏆":pct>=.6?"🎉":pct>0?"🙂":"🎧";
+  el("resLabel").textContent="נקודות · "+correct+" מתוך "+G.set.length+" נכון";
+  const cr=el("challengeResult");
+  if(chRes){cr.innerHTML='<div class="banner" style="margin-bottom:4px"><b>'+(chRes.won?"ניצחת את "+esc(chRes.fromName)+"! 🎉":chRes.tie?"תיקו מול "+esc(chRes.fromName)+" 🤝":"הפעם "+esc(chRes.fromName)+" ניצחה ("+chRes.fromScore+")")+'</b><br><span style="font-size:.9rem">את: '+chRes.myScore+' · היא: '+chRes.fromScore+'</span></div>';}
+  else cr.innerHTML="";
+  const rows=el("resRows");rows.innerHTML="";
+  G.results.forEach(r=>{const d=document.createElement("div");d.className="rrow";d.innerHTML='<span>'+(r.ok?"✅":"❌")+" "+esc(r.song)+'</span><b>'+(r.pts>=0?"+":"")+r.pts+'</b>';rows.appendChild(d);});
+  const nb=[...new Set(G.newBadges)];
+  if(nb.length){el("resBadges").style.display="";const bl=el("resBadgeList");bl.innerHTML="";nb.forEach(id=>{const b=BADGES[id];const e=document.createElement("div");e.className="badge";e.innerHTML='<span class="em">'+b.em+'</span>'+b.name;bl.appendChild(e);});}
+  else el("resBadges").style.display="none";
+  el("challengeBtn").style.display=(G.mode==="daily"&&CLOUD)?"":"none";
+}
+function awardBadge(id){if(!S.badges.includes(id)){S.badges.push(id);G.newBadges.push(id);}}
+function pickPraise(){const a=["יש!","מדהים!","כל הכבוד!","וואו!","אלופה!","פצצה!"];return a[Math.floor(Math.random()*a.length)];}
+
+/* ================= HOME ================= */
+let lbTab="today";
+function renderHome(){
+  el("helloKicker").textContent=S.name?("שלום, "+S.name+" "+(S.avatar||"")+" 👋"):"שלום!";
+  el("classLine").textContent=S.className?("כיתה: "+S.className):"";
+  el("sBest").textContent=S.best;el("sStreak").textContent=S.dayStreak;el("sBadges").textContent=S.badges.length;
+  if(S.daily.date===dayStr()){el("dailyState").textContent="סיימת היום — "+S.daily.score+" נק׳ ✨";el("dailySub").textContent="אפשר לשחק שוב ולשפר את התוצאה";el("dailyPlay").textContent="↻";}
+  else{el("dailyState").textContent="5 שירים חדשים מחכים לך";el("dailySub").textContent="אותם 5 שירים לכל הכיתה — מי תזהה הכי מהר?";el("dailyPlay").textContent="▶︎";}
+  const bl=el("badgeList");bl.innerHTML="";
+  Object.keys(BADGES).forEach(id=>{const b=BADGES[id];const got=S.badges.includes(id);const e=document.createElement("div");e.className="badge"+(got?"":" lock");e.title=b.hint;e.innerHTML='<span class="em">'+b.em+'</span>'+b.name;bl.appendChild(e);});
+  el("soundBtn").textContent=S.sound?"🔊":"🔇";
+  subscribeLeaderboard(lbTab);subscribeChallenges();
+}
+
+/* ================= onboarding ================= */
+let obStack=[];
+function goScreen(id){obStack.push(curScreen());show(id);}
+function curScreen(){const s=document.querySelector(".screen.on");return s?s.id:"welcome";}
+function obBack(){const prev=obStack.pop()||"welcome";show(prev);}
+let joinCtx={code:"",className:"",students:[]};
+let selAvatar=AVATARS[0];
+
+function bindOnboarding(){
+  document.querySelectorAll(".obk").forEach(b=>b.onclick=obBack);
+  el("goJoin").onclick=()=>{el("joinCode").value="";goScreen("join");el("joinCode").focus();};
+  el("goCreate").onclick=()=>{el("className").value="";goScreen("createClass");el("className").focus();};
+  el("createClassGo").onclick=createClassFlow;
+  el("copyCode").onclick=async()=>{try{await navigator.clipboard.writeText(S.classCode);toast("הקוד הועתק 📋");}catch(e){toast("הקוד: "+S.classCode);}};
+  el("codeNext").onclick=()=>{joinCtx={code:S.classCode,className:S.className,students:[]};openNewStudent();};
+  el("joinGo").onclick=joinFlow;
+  el("newStudent").onclick=openNewStudent;
+  el("nsGo").onclick=newStudentFlow;
+  el("loginGo").onclick=loginFlow;
+  // avatar grid
+  const ag=el("avGrid");ag.innerHTML="";
+  AVATARS.forEach(a=>{const b=document.createElement("button");b.textContent=a;b.onclick=()=>{selAvatar=a;[...ag.children].forEach(c=>c.classList.remove("on"));b.classList.add("on");};ag.appendChild(b);});
+  ag.firstChild.classList.add("on");
+}
+async function createClassFlow(){
+  const name=el("className").value.trim();if(!name){toast("צריך שם לכיתה");return;}
+  if(!CLOUD){toast("אין חיבור לרשת כרגע");return;}
+  el("createClassGo").disabled=true;
+  try{const code=await cloudCreateClass(name);S.classCode=code;S.classId=code;S.className=name;save();
+    el("newCode").textContent=code;show("classReady");}
+  catch(e){toast("לא הצלחתי ליצור כיתה. נסו שוב.");}
+  el("createClassGo").disabled=false;
+}
+async function joinFlow(){
+  const code=el("joinCode").value.trim().toUpperCase();if(code.length<4){toast("קוד לא תקין");return;}
+  if(!CLOUD){toast("אין חיבור לרשת כרגע");return;}
+  el("joinGo").disabled=true;
+  try{
+    const cls=await cloudGetClass(code);
+    if(!cls){toast("לא נמצאה כיתה עם הקוד הזה");el("joinGo").disabled=false;return;}
+    joinCtx.code=code;joinCtx.className=cls.name;S.classCode=code;S.classId=code;S.className=cls.name;
+    joinCtx.students=await cloudStudents(code);
+    el("idClassName").textContent=cls.name;
+    renderStudentChips();goScreen("identity");
+  }catch(e){toast("שגיאה בחיבור");}
+  el("joinGo").disabled=false;
+}
+function renderStudentChips(){
+  const w=el("studentChips");w.innerHTML="";
+  if(!joinCtx.students.length){w.innerHTML='<span class="muted">עדיין אין שחקניות — תהיי הראשונה!</span>';return;}
+  joinCtx.students.forEach(st=>{const b=document.createElement("button");b.innerHTML='<span class="av">'+esc(st.avatar||"🎵")+'</span>'+esc(st.name);b.onclick=()=>openLogin(st);w.appendChild(b);});
+}
+function openNewStudent(){el("nsName").value="";el("nsPin").value="";selAvatar=AVATARS[0];const ag=el("avGrid");[...ag.children].forEach((c,i)=>c.classList.toggle("on",i===0));goScreen("newStudentForm");el("nsName").focus();}
+async function newStudentFlow(){
+  const name=el("nsName").value.trim();const pin=el("nsPin").value.trim();
+  if(name.length<1){toast("צריך שם");return;}
+  if(!/^\d{4}$/.test(pin)){toast("קוד סודי = 4 ספרות");return;}
+  if(joinCtx.students.find(s=>s.name===name)){toast("השם כבר תפוס — בחרי אותו מהרשימה או שם אחר");return;}
+  el("nsGo").disabled=true;
+  try{
+    const ph=await sha256(joinCtx.code+":"+name+":"+pin);
+    const id=await cloudCreateStudent(joinCtx.code,name,selAvatar,ph);
+    S.studentId=id;S.name=name;S.avatar=selAvatar;save();enterApp();
+  }catch(e){toast("לא הצלחתי להירשם. נסו שוב.");}
+  el("nsGo").disabled=false;
+}
+let loginStudent=null;
+function openLogin(st){loginStudent=st;el("loginAv").textContent=st.avatar||"🎤";el("loginName").textContent=st.name;el("loginPin").value="";goScreen("login");el("loginPin").focus();}
+async function loginFlow(){
+  const pin=el("loginPin").value.trim();if(!/^\d{4}$/.test(pin)){toast("4 ספרות");return;}
+  el("loginGo").disabled=true;
+  try{
+    const ph=await sha256(joinCtx.code+":"+loginStudent.name+":"+pin);
+    if(ph===loginStudent.pinHash){S.studentId=loginStudent.id;S.name=loginStudent.name;S.avatar=loginStudent.avatar||"🎤";save();enterApp();}
+    else toast("קוד סודי שגוי");
+  }catch(e){toast("שגיאה");}
+  el("loginGo").disabled=false;
+}
+function enterApp(){obStack=[];bindApp();renderHome();show("home");}
+
+/* ================= app bind ================= */
+let appBound=false;
+function bindApp(){
+  if(appBound)return;appBound=true;
+  el("dailyPlay").onclick=()=>startGame("daily");
+  el("freeBtn").onclick=()=>startGame("free");
+  el("playBtn").onclick=togglePlay;
+  el("au").addEventListener("ended",()=>{if(!G)return;G.playing=false;el("playBtn").textContent="▶︎";el("playBtn").classList.remove("playing");el("cover").classList.remove("spin");});
+  el("quitBtn").onclick=()=>{el("au").pause();renderHome();show("home");};
+  el("toHome").onclick=()=>{renderHome();show("home");};
+  el("againBtn").onclick=()=>startGame(G?G.mode:"daily");
+  el("soundBtn").onclick=()=>{S.sound=!S.sound;save();el("soundBtn").textContent=S.sound?"🔊":"🔇";if(S.sound)beep(680,.1,"triangle",.07);};
+  el("themeBtn").onclick=()=>{const cur=document.documentElement.getAttribute("data-theme");const dark=cur?cur==="dark":matchMedia("(prefers-color-scheme:dark)").matches;const nx=dark?"light":"dark";document.documentElement.setAttribute("data-theme",nx);S.theme=nx;save();};
+  el("showCode").onclick=()=>toast("קוד הכיתה: "+S.classCode);
+  el("switchUser").onclick=switchUser;
+  el("challengeBtn").onclick=openChallengePicker;
+  el("chBack").onclick=()=>show("result");
+  document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".seg button").forEach(x=>x.classList.remove("on"));b.classList.add("on");lbTab=b.dataset.tab;subscribeLeaderboard(lbTab);});
+  document.addEventListener("keydown",e=>{if(el("game").classList.contains("on")&&e.code==="Space"){e.preventDefault();if(G&&G.phase!=="guess"&&!G.answered)togglePlay();}});
+}
+function switchUser(){
+  if(lbUnsub){lbUnsub();lbUnsub=null;} if(chUnsub){chUnsub();chUnsub=null;}
+  S.studentId="";S.name="";save();
+  // back to identity in same class if we have it, else welcome
+  if(S.classCode&&CLOUD){cloudStudents(S.classCode).then(st=>{joinCtx={code:S.classCode,className:S.className,students:st};el("idClassName").textContent=S.className;renderStudentChips();obStack=["welcome"];show("identity");});}
+  else{obStack=[];show("welcome");}
+}
+async function openChallengePicker(){
+  if(!CLOUD){toast("אין חיבור");return;}
+  el("chScore").textContent=G.score;
+  const chips=el("chChips");chips.innerHTML='<span class="muted">טוען…</span>';
+  show("challenge");
+  try{
+    const sts=(await cloudStudents(S.classCode)).filter(s=>s.name!==S.name);
+    if(!sts.length){chips.innerHTML='<span class="muted">עדיין אין עוד שחקניות בכיתה</span>';return;}
+    chips.innerHTML="";
+    sts.forEach(st=>{const b=document.createElement("button");b.innerHTML='<span class="av">'+esc(st.avatar||"🎵")+'</span>'+esc(st.name);
+      b.onclick=async()=>{b.disabled=true;try{await cloudCreateChallenge(st.name,dayStr(),G.score);toast("אתגר נשלח ל"+st.name+"! 🥊");show("result");}catch(e){toast("לא נשלח, נסו שוב");b.disabled=false;}};chips.appendChild(b);});
+  }catch(e){chips.innerHTML='<span class="offline">שגיאה בטעינה</span>';}
+}
+
+/* ================= boot ================= */
+function boot(){
+  load();
+  if(S.theme)document.documentElement.setAttribute("data-theme",S.theme);
+  bindOnboarding();
+  if(S.studentId&&S.classCode&&S.name){bindApp();renderHome();show("home");}
+  else{obStack=[];show("welcome");}
+}
+updTickLoop();
+if(window.claude&&window.claude.hot){window.claude.hot.snapshot(()=>({S}));window.claude.hot.ready(d=>{if(d&&d.S){S=Object.assign(defState(),d.S);save();}boot();});}
+else boot();
+</script>
+</body>
+</html>
