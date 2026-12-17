@@ -74,7 +74,7 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none
 .badge{display:flex;align-items:center;gap:6px;background:var(--surface-2);border:1.5px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.85rem;font-weight:500}
 .badge.lock{opacity:.45;filter:grayscale(.4)}.badge .em{font-size:1.05rem}
 .seg{display:flex;background:var(--surface-2);border-radius:14px;padding:4px;gap:4px;margin-bottom:10px}
-.seg button{flex:1;padding:8px;border-radius:10px;font-family:"Secular One",sans-serif;font-size:.95rem;color:var(--muted)}
+.seg button{flex:1;padding:8px 4px;border-radius:10px;font-family:"Secular One",sans-serif;font-size:.9rem;white-space:nowrap;color:var(--muted)}
 .seg button.on{background:var(--accent);color:var(--accent-ink)}
 .codechip{display:inline-flex;align-items:center;gap:8px;background:var(--surface-2);border:1.5px dashed var(--accent);border-radius:12px;padding:8px 14px;font-family:"Secular One",sans-serif;letter-spacing:2px;font-size:1.2rem}
 .banner{background:linear-gradient(120deg,var(--accent),var(--gold));color:#fff;border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow)}
@@ -266,7 +266,7 @@ input.fld:focus{outline:none;border-color:var(--ring)}
 
     <div class="card">
       <h3>🏆 לוח הכיתה</h3>
-      <div class="seg"><button data-tab="today" class="on">היום</button><button data-tab="all">כל הזמנים</button></div>
+      <div class="seg"><button data-tab="daily" class="on">אתגר יומי</button><button data-tab="today">כל היום</button><button data-tab="all">כל הזמנים</button></div>
       <ul class="lead" id="leadList"><li class="muted" style="background:none">טוען…</li></ul>
       <div id="leadOffline"></div>
     </div>
@@ -450,27 +450,41 @@ async function cloudCreateStudent(code,name,avatar,pinHash){
   const ref=await classRef(code).collection("students").add({name:name,avatar:avatar,pinHash:pinHash,bestScore:0,createdAt:FV()});
   return ref.id;
 }
-async function cloudSubmitDaily(day,score,correct){
+async function cloudSubmitEntry(coll,day,score,correct){
   if(!CLOUD||!S.classCode||!S.studentId)return;
   try{
-    const entry=classRef(S.classCode).collection("daily").doc(day).collection("entries").doc(S.studentId);
+    const entry=classRef(S.classCode).collection(coll).doc(day).collection("entries").doc(S.studentId);
     const cur=await entry.get();
     if(!cur.exists||(cur.data().score||0)<score){
       await entry.set({name:S.name,avatar:S.avatar,score:score,correct:correct,at:FV()});
     }
-    if(score>(S.best||0)){
-      await classRef(S.classCode).collection("students").doc(S.studentId).update({bestScore:score}).catch(()=>{});
-    }
-  }catch(e){console.warn("submit failed",e);}
+  }catch(e){console.warn("submit "+coll+" failed",e);}
+}
+// טבלת האתגר היומי בלבד
+async function cloudSubmitDaily(day,score,correct){ await cloudSubmitEntry("daily",day,score,correct); }
+// טבלה כללית (כל משחק): "כל היום" + עדכון השיא לכל הזמנים
+async function cloudSubmitGeneral(day,score,correct){
+  await cloudSubmitEntry("general",day,score,correct);
+  if(CLOUD&&S.classCode&&S.studentId&&score>0){
+    try{
+      const sref=classRef(S.classCode).collection("students").doc(S.studentId);
+      const s=await sref.get();
+      if(s.exists&&(s.data().bestScore||0)<score){await sref.update({bestScore:score}).catch(()=>{});}
+    }catch(e){console.warn("best update failed",e);}
+  }
 }
 let lbUnsub=null;
 function subscribeLeaderboard(tab){
   if(!CLOUD||!S.classCode){el("leadOffline").innerHTML='<div class="offline">אין חיבור — הלוח הכיתתי לא זמין כרגע</div>';return;}
   if(lbUnsub){lbUnsub();lbUnsub=null;}
   el("leadOffline").innerHTML="";
-  if(tab==="today"){
+  if(tab==="daily"){
     const day=dayStr();
     lbUnsub=classRef(S.classCode).collection("daily").doc(day).collection("entries").orderBy("score","desc").limit(50)
+      .onSnapshot(q=>{const rows=[];q.forEach(d=>rows.push(d.data()));renderLead(rows,"score");},e=>lbErr(e));
+  }else if(tab==="today"){
+    const day=dayStr();
+    lbUnsub=classRef(S.classCode).collection("general").doc(day).collection("entries").orderBy("score","desc").limit(50)
       .onSnapshot(q=>{const rows=[];q.forEach(d=>rows.push(d.data()));renderLead(rows,"score");},e=>lbErr(e));
   }else{
     lbUnsub=classRef(S.classCode).collection("students").orderBy("bestScore","desc").limit(50)
@@ -749,6 +763,7 @@ async function finishGame(){
   if(G.score>S.best)S.best=G.score;
   save();
   let chRes=null;
+  await cloudSubmitGeneral(tk,G.score,correct);
   if(G.mode==="daily"){await cloudSubmitDaily(tk,G.score,correct);chRes=await resolvePendingChallenge(G.score);}
   renderResult(correct,chRes);
 }
@@ -772,7 +787,7 @@ function awardBadge(id){if(!S.badges.includes(id)){S.badges.push(id);G.newBadges
 function pickPraise(){const a=["יש!","מדהים!","כל הכבוד!","וואו!","אלוף!","פצצה!"];return a[Math.floor(Math.random()*a.length)];}
 
 /* ================= HOME ================= */
-let lbTab="today";
+let lbTab="daily";
 function renderHome(){
   el("helloKicker").textContent=S.name?("שלום, "+S.name+" "+(S.avatar||"")+" 👋"):"שלום!";
   el("classLine").textContent=S.className?("כיתה: "+S.className):"";
