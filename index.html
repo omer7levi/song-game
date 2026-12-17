@@ -45,6 +45,7 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none
 .icon-btn{width:42px;height:42px;border-radius:14px;background:var(--surface);display:grid;place-items:center;font-size:1.2rem;border:1.5px solid var(--line)}
 .ibbtn{position:relative}
 .ibdot{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#ef4444;color:#fff;font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:center;font-family:"Rubik",sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.ibdot[hidden]{display:none}
 .brand{display:flex;align-items:center;gap:8px;font-family:"Secular One",sans-serif;font-size:1.05rem}
 .dot-live{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 25%,transparent)}
 .hero{background:var(--surface);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);border:1.5px solid var(--line);text-align:center}
@@ -75,6 +76,34 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none
 .badges{display:flex;flex-wrap:wrap;gap:8px}
 .badge{display:flex;align-items:center;gap:6px;background:var(--surface-2);border:1.5px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.85rem;font-weight:500}
 .badge.lock{opacity:.45;filter:grayscale(.4)}.badge .em{font-size:1.05rem}
+/* name header with badges */
+.me-hero{background:var(--surface);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);border:1.5px solid var(--line);display:flex;align-items:center;gap:14px}
+.me-hero .av{width:66px;height:66px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:2rem;background:linear-gradient(135deg,var(--accent),var(--gold));box-shadow:0 6px 16px rgba(255,45,135,.35)}
+.me-hero .col{flex:1;min-width:0}
+.me-hero .kicker{color:var(--accent);font-family:"Secular One",sans-serif;font-size:.85rem}
+.me-name{font-family:"Secular One",sans-serif;font-size:1.9rem;line-height:1.05;margin:1px 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me-badges{display:flex;gap:7px;flex-wrap:wrap;align-items:center;min-height:40px}
+.me-badges .bchip{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:1.35rem;background:var(--surface-2);border:1.5px solid var(--line);box-shadow:0 2px 6px rgba(190,30,110,.14)}
+.me-badges .bchip.landing{animation:land .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes land{0%{transform:scale(1.9);opacity:.4}60%{transform:scale(.85)}100%{transform:scale(1)}}
+.me-badges .none{color:var(--muted);font-size:.82rem}
+.me-count{font-family:"Secular One",sans-serif;font-size:.8rem;color:var(--muted);margin-top:7px}
+/* badge celebration */
+.cele{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .3s;z-index:60}
+.cele.on{opacity:1}
+.cele .scrim{position:absolute;inset:0;background:radial-gradient(circle at center,rgba(42,18,48,.45),rgba(42,18,48,.72))}
+.cele .big{position:relative;text-align:center}
+.cele .disc{width:150px;height:150px;margin:0 auto;border-radius:50%;display:grid;place-items:center;font-size:5rem;background:linear-gradient(135deg,var(--gold),var(--accent));box-shadow:0 0 0 10px rgba(255,255,255,.2),0 20px 50px rgba(0,0,0,.4)}
+.cele .ttl{color:#fff;font-family:"Secular One",sans-serif;font-size:1.5rem;margin-top:16px}
+.cele .sub{color:#ffe3ef;font-size:1rem;margin-top:2px}
+.cele.pop .disc{animation:celepop 1.6s cubic-bezier(.2,.9,.3,1.3) forwards}
+.cele.pop .ttl,.cele.pop .sub{animation:celeup .5s ease .15s both}
+@keyframes celepop{0%{transform:scale(0) rotate(-40deg)}45%{transform:scale(1) rotate(8deg)}60%{transform:scale(.95) rotate(0)}100%{transform:scale(1)}}
+@keyframes celeup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.flyer{position:fixed;z-index:70;width:150px;height:150px;border-radius:50%;display:grid;place-items:center;font-size:5rem;background:linear-gradient(135deg,var(--gold),var(--accent));box-shadow:0 12px 30px rgba(0,0,0,.35);transition:transform 1s cubic-bezier(.6,-.1,.3,1),opacity .9s;transform-origin:center}
+.spark{position:fixed;z-index:65;font-size:1.4rem;pointer-events:none;animation:spark 1.1s ease-out forwards}
+@keyframes spark{0%{opacity:0;transform:translate(0,0) scale(.4)}20%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.2)}}
+@media (prefers-reduced-motion:reduce){.cele.pop .disc{animation:none}.flyer{transition:opacity .3s}}
 .seg{display:flex;background:var(--surface-2);border-radius:14px;padding:4px;gap:4px;margin-bottom:10px}
 .seg button{flex:1;padding:8px 4px;border-radius:10px;font-family:"Secular One",sans-serif;font-size:.9rem;white-space:nowrap;color:var(--muted)}
 .seg button.on{background:var(--accent);color:var(--accent-ink)}
@@ -240,12 +269,16 @@ input.fld:focus{outline:none;border-color:var(--ring)}
     </div>
 
 
-    <div class="hero">
-      <div class="equal"><i></i><i></i><i></i><i></i><i></i></div>
-      <div class="kicker" id="helloKicker">שלום!</div>
-      <h1>איזה שיר זה?</h1>
-      <p id="classLine" class="muted"></p>
+    <div class="me-hero">
+      <div class="av" id="heroAv">🎤</div>
+      <div class="col">
+        <div class="kicker" id="helloKicker">שלום!</div>
+        <div class="me-name" id="heroName"></div>
+        <div class="me-badges" id="heroBadges"></div>
+        <div class="me-count" id="heroBadgeCount"></div>
+      </div>
     </div>
+    <p id="classLine" class="muted" style="text-align:center;margin:2px 0 0"></p>
 
     <div class="stat-row">
       <div class="stat"><b id="sBest">0</b><span>שיא אישי</span></div>
@@ -369,6 +402,7 @@ input.fld:focus{outline:none;border-color:var(--ring)}
 </div>
 
 <div class="toast" id="toast"><div id="toastMsg"></div></div>
+<div class="cele" id="cele"><div class="scrim"></div><div class="big"><div class="disc" id="celeDisc">🎖️</div><div class="ttl">תג חדש! 🎉</div><div class="sub" id="celeSub"></div></div></div>
 <audio id="au" preload="auto"></audio>
 <audio id="prev"></audio>
 
@@ -412,7 +446,7 @@ const LS="zmrc.v1";
 const el=id=>document.getElementById(id);
 function dayStr(d){d=d||new Date();const m=String(d.getMonth()+1).padStart(2,"0"),dd=String(d.getDate()).padStart(2,"0");return d.getFullYear()+"-"+m+"-"+dd;}
 function defState(){return{classId:"",classCode:"",className:"",studentId:"",name:"",avatar:"🎤",
-  best:0,dayStreak:0,lastDay:"",daily:{date:"",score:null},badges:[],correctPop:0,freeDone:0,sound:true,theme:"",admin:false};}
+  best:0,dayStreak:0,lastDay:"",daily:{date:"",score:null},badges:[],unseenBadges:[],correctPop:0,freeDone:0,sound:true,theme:"",admin:false};}
 let S=defState();
 function load(){try{const r=JSON.parse(localStorage.getItem(LS));if(r)S=Object.assign(defState(),r);}catch(e){}}
 function save(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
@@ -828,21 +862,86 @@ function renderResult(correct,chRes){
   else el("resBadges").style.display="none";
   el("challengeBtn").style.display=(G.mode==="daily"&&CLOUD)?"":"none";
 }
-function awardBadge(id){if(!S.badges.includes(id)){S.badges.push(id);G.newBadges.push(id);}}
+function awardBadge(id){if(!S.badges.includes(id)){S.badges.push(id);G.newBadges.push(id);if(!S.unseenBadges)S.unseenBadges=[];S.unseenBadges.push(id);}}
 function pickPraise(){const a=["יש!","מדהים!","כל הכבוד!","וואו!","אלוף!","פצצה!"];return a[Math.floor(Math.random()*a.length)];}
 
 /* ================= HOME ================= */
 let lbTab="daily";
 function renderHome(){
-  el("helloKicker").textContent=S.name?("שלום, "+S.name+" "+(S.avatar||"")+" 👋"):"שלום!";
+  el("helloKicker").textContent="שלום 👋";
+  el("heroAv").textContent=S.avatar||"🎤";
+  el("heroName").textContent=S.name||"";
   el("classLine").textContent=S.className?("כיתה: "+S.className):"";
   el("sBest").textContent=S.best;el("sStreak").textContent=S.dayStreak;el("sBadges").textContent=S.badges.length;
+  renderHeroBadges();
   if(S.daily.date===dayStr()){el("dailyState").textContent="סיימת היום — "+S.daily.score+" נק׳ ✨";el("dailySub").textContent="אפשר לשחק שוב ולשפר את התוצאה";el("dailyPlay").textContent="↻";}
   else{el("dailyState").textContent="5 שירים חדשים מחכים לך";el("dailySub").textContent="אותם 5 שירים לכל הכיתה — מי יזהה הכי מהר?";el("dailyPlay").textContent="▶︎";}
   const bl=el("badgeList");bl.innerHTML="";
   Object.keys(BADGES).forEach(id=>{const b=BADGES[id];const got=S.badges.includes(id);const e=document.createElement("div");e.className="badge"+(got?"":" lock");e.title=b.hint;e.innerHTML='<span class="em">'+b.em+'</span>'+b.name;bl.appendChild(e);});
   el("soundBtn").textContent=S.sound?"🔊":"🔇";
   subscribeLeaderboard(lbTab);subscribeChallenges();subscribeNotifications();
+  const unseen=(S.unseenBadges||[]).filter(id=>BADGES[id]);
+  if(unseen.length)setTimeout(()=>celebrateBadges(),350);
+}
+// הצגת התגים שהורווחו ליד השם (ללא אלה שעוד לא נחגגו)
+function renderHeroBadges(){
+  const row=el("heroBadges");if(!row)return;row.innerHTML="";
+  const unseen=new Set(S.unseenBadges||[]);
+  const show=S.badges.filter(id=>BADGES[id]&&!unseen.has(id));
+  if(!show.length){const n=document.createElement("span");n.className="none";n.textContent="עדיין אין תגים — נצחו כדי לאסוף!";row.appendChild(n);}
+  else show.forEach(id=>{const c=document.createElement("span");c.className="bchip";c.textContent=BADGES[id].em;c.title=BADGES[id].name;row.appendChild(c);});
+  const shownCount=show.length;
+  el("heroBadgeCount").textContent=shownCount?(shownCount+" "+(shownCount===1?"תג":"תגים")):"";
+}
+// חגיגת תג חדש: מופיע בגדול במרכז, מתכווץ ועף אל שורת התגים שליד השם
+let celeBusy=false;
+function celebrateBadges(){
+  if(celeBusy)return;
+  const q=(S.unseenBadges||[]).filter(id=>BADGES[id]);
+  if(!q.length)return;
+  celeBusy=true;
+  const finish=()=>{S.unseenBadges=[];save();el("sBadges").textContent=S.badges.length;celeBusy=false;};
+  const run=i=>{if(i>=q.length){finish();return;}showBadge(q[i],()=>run(i+1));};
+  run(0);
+}
+function showBadge(id,done){
+  const b=BADGES[id],cele=el("cele"),disc=el("celeDisc");
+  disc.textContent=b.em;el("celeSub").textContent=b.name;
+  cele.classList.remove("pop");void cele.offsetWidth;
+  cele.classList.add("on","pop");
+  celeSparkle();
+  setTimeout(()=>{
+    const from=disc.getBoundingClientRect();
+    const row=el("heroBadges");const none=row.querySelector(".none");if(none)none.remove();
+    const chip=document.createElement("span");chip.className="bchip";chip.textContent=b.em;chip.title=b.name;chip.style.visibility="hidden";
+    row.appendChild(chip);
+    const to=chip.getBoundingClientRect(),size=to.width||40;
+    let flyer=null,landMs=1000;
+    if(from.width&&to.width){
+      flyer=document.createElement("div");flyer.className="flyer";flyer.textContent=b.em;
+      flyer.style.left=from.left+"px";flyer.style.top=from.top+"px";document.body.appendChild(flyer);
+      const sx=size/150,dx=to.left-from.left-(from.width-size)/2,dy=to.top-from.top-(from.height-size)/2;
+      requestAnimationFrame(()=>{flyer.style.transform="translate("+dx+"px,"+dy+"px) scale("+sx+")";});
+    }else landMs=250;
+    cele.classList.remove("on");
+    setTimeout(()=>{
+      if(flyer)flyer.remove();
+      chip.style.visibility="";chip.classList.add("landing");
+      const shown=row.querySelectorAll(".bchip").length;
+      el("heroBadgeCount").textContent=shown+" "+(shown===1?"תג":"תגים");
+      cele.classList.remove("pop");done&&done();
+    },landMs);
+  },1600);
+}
+function celeSparkle(){
+  const cx=innerWidth/2,cy=innerHeight/2-40,ems=["✨","⭐","🎉","💫","✨","⭐"];
+  ems.forEach((e,i)=>{
+    const s=document.createElement("div");s.className="spark";s.textContent=e;
+    s.style.left=cx+"px";s.style.top=cy+"px";
+    const ang=(i/ems.length)*Math.PI*2,r=120+Math.random()*40;
+    s.style.setProperty("--dx",Math.cos(ang)*r+"px");s.style.setProperty("--dy",Math.sin(ang)*r+"px");
+    document.body.appendChild(s);setTimeout(()=>s.remove(),1200);
+  });
 }
 
 /* ================= onboarding ================= */
