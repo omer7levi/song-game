@@ -43,6 +43,8 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none
 .btn:disabled{opacity:.5}
 .topbar{display:flex;align-items:center;gap:10px;justify-content:space-between}
 .icon-btn{width:42px;height:42px;border-radius:14px;background:var(--surface);display:grid;place-items:center;font-size:1.2rem;border:1.5px solid var(--line)}
+.ibbtn{position:relative}
+.ibdot{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#ef4444;color:#fff;font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:center;font-family:"Rubik",sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 .brand{display:flex;align-items:center;gap:8px;font-family:"Secular One",sans-serif;font-size:1.05rem}
 .dot-live{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 25%,transparent)}
 .hero{background:var(--surface);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);border:1.5px solid var(--line);text-align:center}
@@ -83,7 +85,6 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none
 .banner .btn{width:auto;padding:10px 16px;background:#fff;color:var(--accent)}
 .banner.notif{background:linear-gradient(120deg,#0ea5a0,#22c55e)}
 .banner.notif .btn{color:#0b7c66}
-#notifBanner .banner{margin-bottom:10px}
 .game-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .pill{background:var(--surface);border:1.5px solid var(--line);border-radius:999px;padding:6px 14px;font-family:"Secular One",sans-serif;font-variant-numeric:tabular-nums;display:flex;gap:6px;align-items:center}
 .progress{display:flex;gap:6px;justify-content:center;align-items:center}
@@ -230,15 +231,14 @@ input.fld:focus{outline:none;border-color:var(--ring)}
   <section id="home" class="screen">
     <div class="topbar">
       <div class="brand"><span class="dot-live"></span> נחשו את השיר</div>
-      <div style="display:flex;gap:8px">
+      <div style="display:flex;gap:6px">
+        <button class="icon-btn ibbtn" id="inboxBtn" aria-label="הודעות">📬<span class="ibdot" id="inboxCount" hidden>0</span></button>
         <button class="icon-btn" id="soundBtn" aria-label="צליל">🔊</button>
         <button class="icon-btn" id="themeBtn" aria-label="מצב תצוגה">🌙</button>
         <button class="icon-btn" id="adminBtn" aria-label="ניהול">⚙️</button>
       </div>
     </div>
 
-    <div id="challengeBanner"></div>
-    <div id="notifBanner"></div>
 
     <div class="hero">
       <div class="equal"><i></i><i></i><i></i><i></i><i></i></div>
@@ -358,6 +358,12 @@ input.fld:focus{outline:none;border-color:var(--ring)}
       <div style="display:flex;gap:8px"><input class="fld" id="adQuery" placeholder="שם השיר או הזמר/ת" style="text-align:right"><button class="btn" id="adSearch" style="width:auto;padding:14px 18px">🔍</button></div>
       <div id="adResults" style="display:flex;flex-direction:column;gap:10px;margin-top:8px"></div>
     </div>
+  </section>
+
+  <!-- INBOX -->
+  <section id="inbox" class="screen">
+    <div class="topbar"><button class="icon-btn" id="ibBack" aria-label="חזרה">→</button><div class="brand">📬 ההודעות שלי</div><span></span></div>
+    <div id="ibList" style="display:flex;flex-direction:column;gap:10px;margin-top:10px"></div>
   </section>
 
 </div>
@@ -510,19 +516,15 @@ function renderLead(rows,key){
 }
 /* challenges */
 let chUnsub=null;
+let myChallengesInbox=[];
 function subscribeChallenges(){
   if(!CLOUD||!S.classCode||!S.name)return;
   if(chUnsub){chUnsub();chUnsub=null;}
   chUnsub=classRef(S.classCode).collection("challenges").where("toName","==",S.name).where("status","==","pending")
-    .onSnapshot(q=>{const list=[];q.forEach(d=>list.push(Object.assign({id:d.id},d.data())));renderChallengeBanner(list);},e=>console.warn("ch",e));
-}
-function renderChallengeBanner(list){
-  const b=el("challengeBanner");
-  const today=list.filter(c=>c.day===dayStr());
-  if(!today.length){b.innerHTML="";pendingChallenge=null;return;}
-  const c=today[0];pendingChallenge=c;
-  b.innerHTML='<div class="banner"><div class="row"><div>🥊 <b>'+esc(c.fromName)+'</b> מאתגר אותך!<br><span style="font-size:.9rem">עשה '+c.fromScore+' נק׳ היום — הביסו אותו</span></div><button class="btn" id="acceptCh">לאתגר ▶︎</button></div></div>';
-  el("acceptCh").onclick=()=>startGame("daily");
+    .onSnapshot(q=>{const list=[];q.forEach(d=>list.push(Object.assign({id:d.id},d.data())));
+      myChallengesInbox=list.filter(c=>c.day===dayStr());
+      pendingChallenge=myChallengesInbox[0]||null;
+      refreshInbox();},e=>console.warn("ch",e));
 }
 let pendingChallenge=null;
 async function cloudCreateChallenge(toName,day,fromScore){
@@ -547,25 +549,38 @@ async function cloudNotify(toName,text){
   if(!CLOUD||!S.classCode||!toName)return;
   try{await classRef(S.classCode).collection("notifications").add({toName:toName,text:text,read:false,createdAt:FV()});}catch(e){console.warn("notify failed",e);}
 }
-let notifUnsub=null;
+let notifUnsub=null, myNotifs=[];
 function subscribeNotifications(){
   if(!CLOUD||!S.classCode||!S.name)return;
   if(notifUnsub){notifUnsub();notifUnsub=null;}
   notifUnsub=classRef(S.classCode).collection("notifications").where("toName","==",S.name).where("read","==",false)
-    .onSnapshot(q=>{const list=[];q.forEach(d=>list.push(Object.assign({id:d.id},d.data())));renderNotifications(list);},e=>console.warn("notif",e));
-}
-function renderNotifications(list){
-  const b=el("notifBanner");
-  if(!list.length){b.innerHTML="";return;}
-  b.innerHTML="";
-  list.slice(0,6).forEach(n=>{
-    const d=document.createElement("div");d.className="banner notif";
-    d.innerHTML='<div class="row"><div>🔔 '+esc(n.text)+'</div><button class="btn okn">👍 הבנתי</button></div>';
-    d.querySelector(".okn").onclick=async(ev)=>{ev.target.disabled=true;d.remove();if(!b.querySelector(".banner"))b.innerHTML="";try{await cloudMarkNotifRead(n.id);}catch(e){}};
-    b.appendChild(d);
-  });
+    .onSnapshot(q=>{const list=[];q.forEach(d=>list.push(Object.assign({id:d.id},d.data())));myNotifs=list;refreshInbox();},e=>console.warn("notif",e));
 }
 async function cloudMarkNotifRead(id){if(!CLOUD||!S.classCode)return;await classRef(S.classCode).collection("notifications").doc(id).update({read:true});}
+/* ===== inbox (תיבת הודעות) ===== */
+function inboxCount(){return myNotifs.length+myChallengesInbox.length;}
+function refreshInbox(){
+  const bd=el("inboxCount");
+  if(bd){const n=inboxCount();if(n>0){bd.textContent=n>9?"9+":String(n);bd.hidden=false;}else bd.hidden=true;}
+  const ib=el("inbox");if(ib&&ib.classList.contains("on"))renderInbox();
+}
+function openInbox(){show("inbox");renderInbox();}
+function renderInbox(){
+  const w=el("ibList");if(!w)return;w.innerHTML="";
+  if(!inboxCount()){w.innerHTML='<div class="center-col" style="padding:34px 0"><div class="emoji-burst">📭</div><p class="muted">אין הודעות חדשות 🎉</p></div>';return;}
+  myChallengesInbox.forEach(c=>{
+    const d=document.createElement("div");d.className="banner";
+    d.innerHTML='<div class="row"><div>🥊 יש לך אתגר מ<b>'+esc(c.fromName)+'</b>!<br><span style="font-size:.9rem">עברו את '+c.fromScore+' נק׳ באתגר היומי כדי לנצח</span></div><button class="btn accb">לאתגר ▶︎</button></div>';
+    d.querySelector(".accb").onclick=()=>{pendingChallenge=c;startGame("daily");};
+    w.appendChild(d);
+  });
+  myNotifs.forEach(n=>{
+    const d=document.createElement("div");d.className="banner notif";
+    d.innerHTML='<div class="row"><div>🔔 '+esc(n.text)+'</div><button class="btn okn">👍 הבנתי</button></div>';
+    d.querySelector(".okn").onclick=async(ev)=>{ev.target.disabled=true;myNotifs=myNotifs.filter(x=>x.id!==n.id);refreshInbox();try{await cloudMarkNotifRead(n.id);}catch(e){}};
+    w.appendChild(d);
+  });
+}
 
 /* ================= catalog + songs ================= */
 async function loadCatalog(){
@@ -950,6 +965,8 @@ function bindApp(){
   // suggest a song + admin
   el("suggestBtn").onclick=openSuggest;
   el("adminBtn").onclick=openAdminLogin;
+  el("inboxBtn").onclick=openInbox;
+  el("ibBack").onclick=()=>show("home");
   el("sgBack").onclick=()=>{stopPreview();show("home");};
   el("sgSearch").onclick=doSuggestSearch;
   el("sgQuery").addEventListener("keydown",e=>{if(e.key==="Enter")doSuggestSearch();});
