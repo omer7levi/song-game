@@ -81,6 +81,9 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none
 .banner b{font-family:"Secular One",sans-serif}
 .banner .row{display:flex;align-items:center;gap:10px;justify-content:space-between}
 .banner .btn{width:auto;padding:10px 16px;background:#fff;color:var(--accent)}
+.banner.notif{background:linear-gradient(120deg,#0ea5a0,#22c55e)}
+.banner.notif .btn{color:#0b7c66}
+#notifBanner .banner{margin-bottom:10px}
 .game-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .pill{background:var(--surface);border:1.5px solid var(--line);border-radius:999px;padding:6px 14px;font-family:"Secular One",sans-serif;font-variant-numeric:tabular-nums;display:flex;gap:6px;align-items:center}
 .progress{display:flex;gap:6px;justify-content:center;align-items:center}
@@ -235,6 +238,7 @@ input.fld:focus{outline:none;border-color:var(--ring)}
     </div>
 
     <div id="challengeBanner"></div>
+    <div id="notifBanner"></div>
 
     <div class="hero">
       <div class="equal"><i></i><i></i><i></i><i></i><i></i></div>
@@ -532,10 +536,36 @@ async function resolvePendingChallenge(myScore){
     const c=pendingChallenge;
     await classRef(S.classCode).collection("challenges").doc(c.id).update({toScore:myScore,status:"done",resolvedAt:FV()});
     const won=myScore>c.fromScore;
+    const rw=c.fromScore>myScore?"ניצחת! 🎉":(myScore>c.fromScore?"הפעם הפסדת 😅":"תיקו! 🤝");
+    cloudNotify(c.fromName,'יש תשובה לאתגר ששלחת ל'+S.name+'! '+rw+' ('+S.name+': '+myScore+' · שלך: '+c.fromScore+')');
     pendingChallenge=null;
     return{fromName:c.fromName,fromScore:c.fromScore,myScore:myScore,won:won,tie:myScore===c.fromScore};
   }catch(e){return null;}
 }
+/* ===== notifications (in-app) ===== */
+async function cloudNotify(toName,text){
+  if(!CLOUD||!S.classCode||!toName)return;
+  try{await classRef(S.classCode).collection("notifications").add({toName:toName,text:text,read:false,createdAt:FV()});}catch(e){console.warn("notify failed",e);}
+}
+let notifUnsub=null;
+function subscribeNotifications(){
+  if(!CLOUD||!S.classCode||!S.name)return;
+  if(notifUnsub){notifUnsub();notifUnsub=null;}
+  notifUnsub=classRef(S.classCode).collection("notifications").where("toName","==",S.name).where("read","==",false)
+    .onSnapshot(q=>{const list=[];q.forEach(d=>list.push(Object.assign({id:d.id},d.data())));renderNotifications(list);},e=>console.warn("notif",e));
+}
+function renderNotifications(list){
+  const b=el("notifBanner");
+  if(!list.length){b.innerHTML="";return;}
+  b.innerHTML="";
+  list.slice(0,6).forEach(n=>{
+    const d=document.createElement("div");d.className="banner notif";
+    d.innerHTML='<div class="row"><div>🔔 '+esc(n.text)+'</div><button class="btn okn">👍 הבנתי</button></div>';
+    d.querySelector(".okn").onclick=async(ev)=>{ev.target.disabled=true;d.remove();if(!b.querySelector(".banner"))b.innerHTML="";try{await cloudMarkNotifRead(n.id);}catch(e){}};
+    b.appendChild(d);
+  });
+}
+async function cloudMarkNotifRead(id){if(!CLOUD||!S.classCode)return;await classRef(S.classCode).collection("notifications").doc(id).update({read:true});}
 
 /* ================= catalog + songs ================= */
 async function loadCatalog(){
@@ -663,7 +693,7 @@ async function renderPending(){
       +'<button class="btn okb" style="flex:1;padding:12px">✅ אשר</button>'
       +'<button class="btn sec rejb" style="flex:0 0 96px;padding:12px">❌ דחה</button></div>';
     const pb=card.querySelector(".prevb");if(s.audio)pb.onclick=()=>previewPlay(s.audio,pb);else pb.disabled=true;
-    card.querySelector(".okb").onclick=async(ev)=>{ev.target.disabled=true;try{await cloudAddSong({song:s.song,artist:s.artist,cat:card.querySelector(".catsel").value,audio:s.audio,art:s.art||"",trackId:s.trackId||0});await cloudResolveSuggestion(s.id,"approved");await loadCatalog();toast("אושר ונוסף! 🎉");card.remove();if(!el("adPending").querySelector(".card"))renderPending();}catch(e){toast("שגיאה");ev.target.disabled=false;}};
+    card.querySelector(".okb").onclick=async(ev)=>{ev.target.disabled=true;try{await cloudAddSong({song:s.song,artist:s.artist,cat:card.querySelector(".catsel").value,audio:s.audio,art:s.art||"",trackId:s.trackId||0});await cloudResolveSuggestion(s.id,"approved");if(s.byName&&s.byName!==S.name)await cloudNotify(s.byName,'השיר "'+s.song+'" שהצעת אושר ונוסף למשחק! 🎉');await loadCatalog();toast("אושר ונוסף! 🎉");card.remove();if(!el("adPending").querySelector(".card"))renderPending();}catch(e){toast("שגיאה");ev.target.disabled=false;}};
     card.querySelector(".rejb").onclick=async(ev)=>{ev.target.disabled=true;try{await cloudResolveSuggestion(s.id,"rejected");toast("ההצעה נדחתה");card.remove();if(!el("adPending").querySelector(".card"))renderPending();}catch(e){toast("שגיאה");ev.target.disabled=false;}};
     w.appendChild(card);
   });
@@ -797,7 +827,7 @@ function renderHome(){
   const bl=el("badgeList");bl.innerHTML="";
   Object.keys(BADGES).forEach(id=>{const b=BADGES[id];const got=S.badges.includes(id);const e=document.createElement("div");e.className="badge"+(got?"":" lock");e.title=b.hint;e.innerHTML='<span class="em">'+b.em+'</span>'+b.name;bl.appendChild(e);});
   el("soundBtn").textContent=S.sound?"🔊":"🔇";
-  subscribeLeaderboard(lbTab);subscribeChallenges();
+  subscribeLeaderboard(lbTab);subscribeChallenges();subscribeNotifications();
 }
 
 /* ================= onboarding ================= */
@@ -933,7 +963,7 @@ function bindApp(){
   document.addEventListener("keydown",e=>{if(el("game").classList.contains("on")&&e.code==="Space"){e.preventDefault();if(G&&G.phase!=="guess"&&!G.answered)togglePlay();}});
 }
 function switchUser(){
-  if(lbUnsub){lbUnsub();lbUnsub=null;} if(chUnsub){chUnsub();chUnsub=null;}
+  if(lbUnsub){lbUnsub();lbUnsub=null;} if(chUnsub){chUnsub();chUnsub=null;} if(notifUnsub){notifUnsub();notifUnsub=null;}
   S.studentId="";S.name="";save();
   openRoster();
 }
