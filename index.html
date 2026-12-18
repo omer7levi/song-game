@@ -153,6 +153,10 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none
 .rows{display:flex;flex-direction:column;gap:8px}
 .rrow{display:flex;justify-content:space-between;padding:10px 12px;background:var(--surface-2);border-radius:12px;font-size:.95rem}
 .rrow b{font-family:"Secular One",sans-serif;font-variant-numeric:tabular-nums}
+.rrow .rr{display:flex;align-items:center;gap:10px}
+.rch{background:var(--surface);border:1.5px solid var(--accent);color:var(--accent);border-radius:999px;padding:5px 10px;font-size:.8rem;font-family:"Secular One",sans-serif;white-space:nowrap}
+.rch:disabled{opacity:.4;border-color:var(--line);color:var(--muted)}
+.sc-note{text-align:center;color:var(--good);font-size:.85rem;font-family:"Secular One",sans-serif;margin-top:4px}
 .toast{position:fixed;inset-inline:0;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;justify-content:center;pointer-events:none;z-index:50}
 .toast>div{background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:500;box-shadow:var(--shadow);opacity:0;transform:translateY(12px);transition:.25s;max-width:90%;text-align:center}
 .toast.show>div{opacity:1;transform:none}
@@ -362,6 +366,29 @@ input.fld:focus{outline:none;border-color:var(--ring)}
     </div>
   </section>
 
+  <!-- SONG CHALLENGE: pick a friend to send a song to -->
+  <section id="songSend" class="screen">
+    <div class="topbar"><button class="icon-btn" id="ssBack" aria-label="חזרה">→</button><div class="brand">🎵 התקל חבר</div><span></span></div>
+    <div class="center-col">
+      <div class="emoji-burst">🎵</div>
+      <h2 style="font-size:1.4rem">למי לשלוח את השיר?</h2>
+      <p class="muted">החבר/ה ינסה לזהות את <b id="ssSong">—</b> בבחירה מרובה. אפשר פעם אחת ביום!</p>
+      <div class="student-chips" id="ssChips"></div>
+    </div>
+  </section>
+
+  <!-- SONG CHALLENGE: answer (guess the song) -->
+  <section id="songPlay" class="screen">
+    <div class="topbar"><button class="icon-btn" id="spBack" aria-label="חזרה">→</button><div class="brand">🎵 אתגר שיר</div><span></span></div>
+    <div class="stage">
+      <div class="kicker" id="spFrom" style="color:var(--accent);font-family:'Secular One';text-align:center"></div>
+      <div class="cover" id="spCover"><div class="disc"></div></div>
+      <div class="reveal-name" id="spReveal"><div class="qmark">מה השיר? 🎧</div></div>
+      <button class="play-btn" id="spPlay" aria-label="נגנו / עצרו">▶︎</button>
+    </div>
+    <div class="actions" id="spActions"></div>
+  </section>
+
   <!-- SUGGEST a song -->
   <section id="suggest" class="screen">
     <div class="topbar"><button class="icon-btn" id="sgBack" aria-label="חזרה">→</button><div class="brand">הציעו שיר 🎵</div><span></span></div>
@@ -446,7 +473,7 @@ const LS="zmrc.v1";
 const el=id=>document.getElementById(id);
 function dayStr(d){d=d||new Date();const m=String(d.getMonth()+1).padStart(2,"0"),dd=String(d.getDate()).padStart(2,"0");return d.getFullYear()+"-"+m+"-"+dd;}
 function defState(){return{classId:"",classCode:"",className:"",studentId:"",name:"",avatar:"🎤",
-  best:0,dayStreak:0,lastDay:"",daily:{date:"",score:null},badges:[],unseenBadges:[],correctPop:0,freeDone:0,sound:true,theme:"",admin:false};}
+  best:0,dayStreak:0,lastDay:"",daily:{date:"",score:null},badges:[],unseenBadges:[],correctPop:0,freeDone:0,songChDay:"",sound:true,theme:"",admin:false};}
 let S=defState();
 function load(){try{const r=JSON.parse(localStorage.getItem(LS));if(r)S=Object.assign(defState(),r);}catch(e){}}
 function save(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
@@ -557,7 +584,7 @@ function subscribeChallenges(){
   chUnsub=classRef(S.classCode).collection("challenges").where("toName","==",S.name).where("status","==","pending")
     .onSnapshot(q=>{const list=[];q.forEach(d=>list.push(Object.assign({id:d.id},d.data())));
       myChallengesInbox=list.filter(c=>c.day===dayStr());
-      pendingChallenge=myChallengesInbox[0]||null;
+      pendingChallenge=myChallengesInbox.find(c=>c.type!=="song")||null;
       refreshInbox();},e=>console.warn("ch",e));
 }
 let pendingChallenge=null;
@@ -604,8 +631,13 @@ function renderInbox(){
   if(!inboxCount()){w.innerHTML='<div class="center-col" style="padding:34px 0"><div class="emoji-burst">📭</div><p class="muted">אין הודעות חדשות 🎉</p></div>';return;}
   myChallengesInbox.forEach(c=>{
     const d=document.createElement("div");d.className="banner";
-    d.innerHTML='<div class="row"><div>🥊 יש לך אתגר מ<b>'+esc(c.fromName)+'</b>!<br><span style="font-size:.9rem">עברו את '+c.fromScore+' נק׳ באתגר היומי כדי לנצח</span></div><button class="btn accb">לאתגר ▶︎</button></div>';
-    d.querySelector(".accb").onclick=()=>{pendingChallenge=c;startGame("daily");};
+    if(c.type==="song"){
+      d.innerHTML='<div class="row"><div>🎵 <b>'+esc(c.fromName)+'</b> שלח לך אתגר שיר!<br><span style="font-size:.9rem">תזהו את השיר בבחירה מרובה</span></div><button class="btn accb">לזיהוי ▶︎</button></div>';
+      d.querySelector(".accb").onclick=()=>startSongChallenge(c);
+    }else{
+      d.innerHTML='<div class="row"><div>🥊 יש לך אתגר מ<b>'+esc(c.fromName)+'</b>!<br><span style="font-size:.9rem">עברו את '+c.fromScore+' נק׳ באתגר היומי כדי לנצח</span></div><button class="btn accb">לאתגר ▶︎</button></div>';
+      d.querySelector(".accb").onclick=()=>{pendingChallenge=c;startGame("daily");};
+    }
     w.appendChild(d);
   });
   myNotifs.forEach(n=>{
@@ -819,7 +851,7 @@ function choose(btn,opt,correct,opts){
   let pts=0;
   if(ok){pts=10+G.bonusLocked;G.score+=pts;G.streak++;if(correct.cat==="ilpop")S.correctPop++;sfxGood();}
   else{pts=-5;G.score=Math.max(0,G.score-5);G.streak=0;sfxBad();}
-  G.results.push({song:correct.song,ok,pts});
+  G.results.push({song:correct.song,ok,pts,s:correct});
   if(G.streak>0&&G.streak%10===0){G.score+=15;awardBadge("streak10");toast("רצף של "+G.streak+"! בונוס +15 🔥");}
   if(ok&&G.bonusLocked>=9)awardBadge("speed");
   if(S.correctPop>=20)awardBadge("popqueen");
@@ -855,8 +887,7 @@ function renderResult(correct,chRes){
   const cr=el("challengeResult");
   if(chRes){cr.innerHTML='<div class="banner" style="margin-bottom:4px"><b>'+(chRes.won?"ניצחת את "+esc(chRes.fromName)+"! 🎉":chRes.tie?"תיקו מול "+esc(chRes.fromName)+" 🤝":"הפעם "+esc(chRes.fromName)+" ניצח ("+chRes.fromScore+")")+'</b><br><span style="font-size:.9rem">שלך: '+chRes.myScore+' · '+esc(chRes.fromName)+': '+chRes.fromScore+'</span></div>';}
   else cr.innerHTML="";
-  const rows=el("resRows");rows.innerHTML="";
-  G.results.forEach(r=>{const d=document.createElement("div");d.className="rrow";d.innerHTML='<span>'+(r.ok?"✅":"❌")+" "+esc(r.song)+'</span><b>'+(r.pts>=0?"+":"")+r.pts+'</b>';rows.appendChild(d);});
+  renderResRows();
   const nb=[...new Set(G.newBadges)];
   if(nb.length){el("resBadges").style.display="";const bl=el("resBadgeList");bl.innerHTML="";nb.forEach(id=>{const b=BADGES[id];const e=document.createElement("div");e.className="badge";e.innerHTML='<span class="em">'+b.em+'</span>'+b.name;bl.appendChild(e);});}
   else el("resBadges").style.display="none";
@@ -1060,6 +1091,8 @@ function bindApp(){
   el("switchUser").onclick=switchUser;
   el("challengeBtn").onclick=openChallengePicker;
   el("chBack").onclick=()=>show("result");
+  el("ssBack").onclick=()=>show("result");
+  el("spBack").onclick=()=>{stopPreview();SC=null;renderHome();show("home");};
   document.querySelectorAll("#home .seg button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#home .seg button").forEach(x=>x.classList.remove("on"));b.classList.add("on");lbTab=b.dataset.tab;subscribeLeaderboard(lbTab);});
   // suggest a song + admin
   el("suggestBtn").onclick=openSuggest;
@@ -1095,6 +1128,115 @@ async function openChallengePicker(){
     sts.forEach(st=>{const b=document.createElement("button");b.innerHTML='<span class="av">'+esc(st.avatar||"🎵")+'</span>'+esc(st.name);
       b.onclick=async()=>{b.disabled=true;try{await cloudCreateChallenge(st.name,dayStr(),G.score);toast("אתגר נשלח ל"+st.name+"! 🥊");show("result");}catch(e){toast("לא נשלח, נסו שוב");b.disabled=false;}};chips.appendChild(b);});
   }catch(e){chips.innerHTML='<span class="offline">שגיאה בטעינה</span>';}
+}
+
+/* ===== song challenge: "התקל חבר" ===== */
+let pendingSongSend=null, SC=null;
+// building the summary rows (with per-song "send to friend")
+function renderResRows(){
+  const rows=el("resRows");if(!rows||!G)return;rows.innerHTML="";
+  const canSend=CLOUD&&!!S.classCode&&S.songChDay!==dayStr();
+  G.results.forEach(r=>{
+    const d=document.createElement("div");d.className="rrow";
+    const left=document.createElement("span");left.innerHTML=(r.ok?"✅":"❌")+" "+esc(r.song);
+    const right=document.createElement("span");right.className="rr";
+    right.innerHTML='<b>'+(r.pts>=0?"+":"")+r.pts+'</b>';
+    if(canSend&&r.s&&r.s.audio){const cb=document.createElement("button");cb.className="rch";cb.textContent="🎵 התקל חבר";cb.onclick=()=>openSongSend(r.s);right.appendChild(cb);}
+    d.appendChild(left);d.appendChild(right);rows.appendChild(d);
+  });
+  if(CLOUD&&S.classCode&&S.songChDay===dayStr()){const n=document.createElement("div");n.className="sc-note";n.textContent="שלחת היום אתגר שיר — מחר אפשר עוד! 🎵";rows.appendChild(n);}
+}
+// pick a classmate to send the song to
+function openSongSend(song){
+  if(!CLOUD){toast("אין חיבור");return;}
+  if(S.songChDay===dayStr()){toast("כבר שלחת אתגר שיר היום 🎵");return;}
+  pendingSongSend=song;
+  el("ssSong").textContent='"'+song.song+'"';
+  const chips=el("ssChips");chips.innerHTML='<span class="muted">טוען…</span>';
+  show("songSend");
+  cloudStudents(S.classCode).then(all=>{
+    const sts=all.filter(s=>s.name!==S.name);
+    if(!sts.length){chips.innerHTML='<span class="muted">עדיין אין עוד שחקנים בכיתה</span>';return;}
+    chips.innerHTML="";
+    sts.forEach(st=>{
+      const b=document.createElement("button");
+      b.innerHTML='<span class="av">'+esc(st.avatar||"🎵")+'</span>'+esc(st.name);
+      b.onclick=async()=>{b.disabled=true;try{
+        await cloudCreateSongChallenge(st.name,pendingSongSend);
+        S.songChDay=dayStr();save();
+        toast("אתגר שיר נשלח ל"+st.name+"! 🎵");
+        renderResRows();show("result");
+      }catch(e){toast("לא נשלח, נסו שוב");b.disabled=false;}};
+      chips.appendChild(b);
+    });
+  }).catch(()=>{chips.innerHTML='<span class="offline">שגיאה בטעינה</span>';});
+}
+async function cloudCreateSongChallenge(toName,song){
+  if(!CLOUD)return;
+  await classRef(S.classCode).collection("challenges").add({
+    type:"song",fromName:S.name,fromAvatar:S.avatar,toName:toName,day:dayStr(),
+    song:{id:song.id||"",song:song.song,artist:song.artist||"",audio:song.audio,art:song.art||"",cat:song.cat||"intl"},
+    status:"pending",createdAt:FV()});
+}
+// recipient answers the song challenge (multiple choice)
+function startSongChallenge(c){
+  if(!c||!c.song||!c.song.audio){toast("אתגר לא תקין");return;}
+  SC={c:c,answered:false};
+  stopPreview();
+  el("spFrom").textContent="אתגר מ"+esc(c.fromName||"חבר")+" 🎵";
+  const cov=el("spCover");cov.className="cover";cov.innerHTML='<div class="disc"></div>';
+  el("spReveal").innerHTML='<div class="qmark">מה השיר? 🎧</div>';
+  const spBtn=el("spPlay");spBtn.textContent="▶︎";
+  spBtn.onclick=()=>previewPlay(c.song.audio,spBtn);
+  const a=el("spActions");a.innerHTML="";
+  const g=document.createElement("div");g.className="opts";a.appendChild(g);
+  renderSongOptions(g,c.song);
+  show("songPlay");
+}
+function pickDistractors(correct,n){
+  const pool=CATALOG.filter(x=>normTxt(x.song)!==normTxt(correct.song));
+  const same=pool.filter(x=>x.cat===correct.cat);
+  shuffle(same);shuffle(pool);
+  const picks=[];
+  const add=arr=>{for(const x of arr){if(picks.length>=n)break;if(!picks.find(p=>normTxt(p.song)===normTxt(x.song)))picks.push(x);}};
+  add(same);add(pool);
+  return picks;
+}
+function renderSongOptions(wrap,correct){
+  const opts=shuffle([correct].concat(pickDistractors(correct,3)));
+  opts.forEach(o=>{
+    const b=document.createElement("button");b.className="opt";b.innerHTML='<span class="s"></span><span class="ar"></span>';
+    b.querySelector(".s").textContent=o.song;b.querySelector(".ar").textContent=o.artist||"";
+    b.onclick=()=>chooseSong(b,o,opts);wrap.appendChild(b);
+  });
+}
+function chooseSong(btn,opt,opts){
+  if(!SC||SC.answered)return;SC.answered=true;stopPreview();
+  const correct=SC.c.song;
+  const buttons=[...btn.parentNode.children];buttons.forEach(b=>b.disabled=true);
+  const ok=normTxt(opt.song)===normTxt(correct.song);
+  buttons.forEach((b,k)=>{if(normTxt(opts[k].song)===normTxt(correct.song))b.classList.add("correct");});
+  if(!ok)btn.classList.add("wrong");
+  const cov=el("spCover");cov.className="cover";cov.innerHTML="";
+  if(correct.art){const img=new Image();img.src=correct.art;img.alt=correct.song;cov.appendChild(img);}else cov.innerHTML='<div class="disc"></div>';
+  el("spReveal").innerHTML='<div class="t">'+esc(correct.song)+'</div><div class="a">'+esc(correct.artist||"")+'</div>';
+  ok?sfxGood():sfxBad();
+  const a=el("spActions");a.innerHTML="";
+  const fb=document.createElement("div");fb.className="feedback "+(ok?"good":"bad");fb.textContent=ok?"כל הכבוד! זיהית! 🎉":"אוי, לא נורא!";
+  const done=document.createElement("button");done.className="btn";done.textContent="סיום 🏁";done.onclick=()=>finishSongChallenge(ok);
+  a.appendChild(fb);a.appendChild(done);
+}
+async function finishSongChallenge(ok){
+  const c=SC&&SC.c;SC=null;stopPreview();
+  if(c){try{await cloudAnswerSongChallenge(c,ok);}catch(e){console.warn("answer song ch failed",e);}}
+  renderHome();show("home");
+  toast("ענית לאתגר השיר 🎵");
+}
+async function cloudAnswerSongChallenge(c,ok){
+  if(!CLOUD||!S.classCode)return;
+  await classRef(S.classCode).collection("challenges").doc(c.id).update({status:"done",answered:true,correct:ok,resolvedAt:FV()});
+  const nm=(c.song&&c.song.song)||"השיר";
+  cloudNotify(c.fromName,S.name+(ok?' זיהה נכון את השיר "'+nm+'" ששלחת! 🎉':' לא זיהה את השיר "'+nm+'" ששלחת 😅'));
 }
 
 /* ================= boot ================= */
